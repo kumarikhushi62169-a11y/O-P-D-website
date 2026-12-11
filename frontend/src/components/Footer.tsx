@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Mail, MapPin, ShieldCheck } from "lucide-react";
 import { brand } from "@/config/brand";
 

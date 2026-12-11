@@ -18,11 +18,6 @@ type DoctorSearchFilter = {
   $or?: Array<{ name?: RegExp; specialty?: RegExp; clinicId?: { $in: Types.ObjectId[] } }>;
 };
 
-type ClinicSearchFilter = {
-  city?: RegExp;
-  clinicName?: RegExp;
-};
-
 const filtersSchema = z.object({
   q: z.string().trim().max(120).optional(),
   city: z.string().trim().max(100).optional(),
@@ -109,15 +104,19 @@ doctorRoutes.get("/", async (request, response) => {
     filter.consultationFee = feeFilter;
   }
 
-  const clinicFilter: ClinicSearchFilter = {};
-  if (city) clinicFilter.city = escapedRegex(city);
-  if (q) clinicFilter.clinicName = escapedRegex(q);
-  const matchingClinics = Object.keys(clinicFilter).length
-    ? await Clinic.find(clinicFilter).select("_id").lean()
+  const matchingClinics = q
+    ? await Clinic.find({
+      ...(city ? { city: escapedRegex(city) } : {}),
+      clinicName: escapedRegex(q),
+    }).select("_id").lean()
     : [];
   const clinicIds = matchingClinics.map((clinic) => clinic._id);
+  const cityClinics = city
+    ? await Clinic.find({ city: escapedRegex(city) }).select("_id").lean()
+    : [];
+  const cityClinicIds = cityClinics.map((clinic) => clinic._id);
 
-  if (city && clinicIds.length === 0) {
+  if (city && cityClinicIds.length === 0) {
     response.json({ success: true, data: [], pagination: { page, limit, total: 0 } });
     return;
   }
@@ -129,7 +128,7 @@ doctorRoutes.get("/", async (request, response) => {
       ...(clinicIds.length ? [{ clinicId: { $in: clinicIds } }] : []),
     ];
   }
-  if (city) filter.clinicId = { $in: clinicIds };
+  if (city) filter.clinicId = { $in: cityClinicIds };
 
   const [doctors, total] = await Promise.all([
     Doctor.find(filter).sort({ name: 1 }).skip((page - 1) * limit).limit(limit).lean(),

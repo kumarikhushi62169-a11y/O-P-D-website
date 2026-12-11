@@ -32,8 +32,8 @@ async function start(): Promise<void> {
     socket.on("disconnect", () => undefined);
   });
 
-  server.listen(env.port, () => {
-    console.log(`OPD Care API listening on http://localhost:${env.port}`);
+  server.listen(env.port, "0.0.0.0", () => {
+    console.log(`OPD Care API listening on port ${env.port}`);
   });
 }
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
-import { Clock3, MapPin, Search, ShieldCheck, X } from "lucide-react";
+import { CircleCheck, Clock3, MapPin, Search, X } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 
 type Doctor = {
@@ -40,57 +40,32 @@ type BookingResult = {
   queuePosition: number;
 };
 
-const doctorDisplayOrder = [
-  "Sunil Agarwal",
-  "Amit Saxena",
-  "Amit Gupta",
-  "Gargi Gupta Krishak",
-  "Amit Tondon",
-  "Sunita Malhotra",
-  "Vijay Khurana",
-  "A. K. GUPTA",
-  "Vandana jain",
-  "Arun Jain",  
-  "Ashutosh Saxena",
-  "Arti G. Sharma",
-  "Shanu Agarwal",
-  "Kamini Khurana",
-  "Manvendra Singh Chauhan",
-  "A Gupta",
-];
-
-const specialtyDisplayOrder = [
-  "Pediatrician",
-  "Gynecologist",
-  "Pulmonologist",
-  "Physician",
-  "General Physician",
-  "Neuro Psychiatrist",
-];
-
-function DoctorAvatar({ doctor }: { doctor: Doctor }) {
+function DoctorAvatar({ doctor, loadEagerly = false }: { doctor: Doctor; loadEagerly?: boolean }) {
   const [imageFailed, setImageFailed] = useState(false);
 
   return (
-    <div className="relative h-16 w-16 overflow-hidden rounded-full bg-gradient-to-br from-slate-100 to-slate-200 shadow ring-2 ring-white sm:h-24 sm:w-24">
-      {doctor.profileImageUrl && !imageFailed ? (
-        <Image
-          src={doctor.profileImageUrl}
-          alt={doctor.name}
-          width={96}
-          height={96}
-          unoptimized
-          onError={() => setImageFailed(true)}
-          className="h-full w-full object-cover object-top"
-        />
-      ) : (
-        <span className="grid h-full w-full place-items-center bg-gradient-to-br from-blue-100 to-blue-200 text-3xl font-semibold text-blue-600">
-          {doctor.initials[0] ?? "?"}
-        </span>
-      )}
+    <div className="relative h-16 w-16 shrink-0 sm:h-24 sm:w-24">
+      <div className="h-full w-full overflow-hidden rounded-full bg-gradient-to-br from-slate-100 to-slate-200 shadow ring-2 ring-white">
+        {doctor.profileImageUrl && !imageFailed ? (
+          <Image
+            src={doctor.profileImageUrl}
+            alt={doctor.name}
+            width={96}
+            height={96}
+            unoptimized
+            loading={loadEagerly ? "eager" : "lazy"}
+            onError={() => setImageFailed(true)}
+            className="h-full w-full object-cover object-top"
+          />
+        ) : (
+          <span className="grid h-full w-full place-items-center bg-gradient-to-br from-blue-100 to-blue-200 text-3xl font-semibold text-blue-600">
+            {doctor.initials[0] ?? "?"}
+          </span>
+        )}
+      </div>
       {doctor.verified && (
-        <span className="absolute -right-0.5 -top-0.5 z-20 flex items-center gap-0.5 rounded-full border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[8px] font-medium text-slate-600 sm:text-[9px]">
-          <ShieldCheck className="h-3 w-3 text-emerald-500" /> Verified
+        <span className="absolute left-1/2 top-0 z-20 flex -translate-y-1/2 items-center gap-0.5 whitespace-nowrap rounded-full border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[8px] font-medium text-slate-600 sm:px-2 sm:text-[9px]">
+          <CircleCheck className="h-3 w-3 shrink-0 text-emerald-500" /> Verified
         </span>
       )}
     </div>
@@ -117,12 +92,7 @@ function DoctorsSearch() {
     const controller = new AbortController();
     apiRequest<string[]>("/api/doctors/specialties", { signal: controller.signal })
       .then(({ data }) => {
-        setSpecialties([...data].sort((left, right) => {
-          const leftIndex = specialtyDisplayOrder.indexOf(left);
-          const rightIndex = specialtyDisplayOrder.indexOf(right);
-          return (leftIndex < 0 ? specialtyDisplayOrder.length : leftIndex)
-            - (rightIndex < 0 ? specialtyDisplayOrder.length : rightIndex);
-        }));
+        setSpecialties([...data].sort((left, right) => left.localeCompare(right)));
       })
       .catch((error: unknown) => {
         if (error instanceof Error && error.name === "AbortError") return;
@@ -138,6 +108,8 @@ function DoctorsSearch() {
       setLoadError("");
       const params = new URLSearchParams();
       if (query.trim()) params.set("q", query.trim());
+      params.set("page", "1");
+      params.set("limit", "100");
       if (city) params.set("city", city);
       if (specialty) params.set("specialty", specialty);
       if (availability) params.set("availability", availability);
@@ -156,12 +128,7 @@ function DoctorsSearch() {
               profileImageUrl: doctor.profileImageUrl ?? null,
               initials: doctor.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase(),
             }))
-            .sort((left, right) => {
-              const leftIndex = doctorDisplayOrder.indexOf(left.name);
-              const rightIndex = doctorDisplayOrder.indexOf(right.name);
-              return (leftIndex < 0 ? doctorDisplayOrder.length : leftIndex)
-                - (rightIndex < 0 ? doctorDisplayOrder.length : rightIndex);
-            }));
+            .sort((left, right) => left.name.localeCompare(right.name)));
         })
         .catch((error: unknown) => {
           if (error instanceof Error && error.name === "AbortError") return;
@@ -284,10 +251,10 @@ function DoctorsSearch() {
         {loadError && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{loadError}</p>}
         {loading && <p role="status" className="mb-4 text-sm text-slate-600">Loading doctors…</p>}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredDoctors.map((doctor) => (
+          {filteredDoctors.map((doctor, index) => (
             <article key={doctor.id} className="flex flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/50 transition-all duration-300 hover:shadow-md hover:shadow-slate-300/30">
               <div className="flex flex-col items-center pb-1 pt-3 sm:pt-4">
-                <DoctorAvatar doctor={doctor} />
+                <DoctorAvatar doctor={doctor} loadEagerly={index < 4} />
                 <h2 className="mt-1.5 max-w-full truncate px-1 text-center text-sm font-bold leading-tight tracking-tight text-slate-900 sm:mt-2 sm:text-base">{doctor.name}</h2>
                 <span className={`mt-1 inline-flex max-w-[90%] truncate rounded-full px-2 py-0.5 text-[10px] font-medium sm:text-[11px] ${
                   doctor.specialty === "General Physician"

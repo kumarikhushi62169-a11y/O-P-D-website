@@ -9,7 +9,7 @@ import { TokenSequence } from "../models/TokenSequence";
 import { User } from "../models/User";
 
 export async function connectDatabase(): Promise<void> {
-  await mongoose.connect(env.mongoUri, { serverSelectionTimeoutMS: 10000 });
+  await mongoose.connect(env.mongoUri, { dbName: env.mongoDbName, serverSelectionTimeoutMS: 10000 });
   await Promise.all([
     User.init(),
     Clinic.init(),

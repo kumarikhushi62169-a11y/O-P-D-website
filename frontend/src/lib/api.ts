@@ -2,6 +2,7 @@ export type ApiResponse<T> = {
   success: true;
   data: T;
   message?: string;
+  pagination?: { page: number; limit: number; total: number };
 };
 
 const configuredApiUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\/+$/, "");

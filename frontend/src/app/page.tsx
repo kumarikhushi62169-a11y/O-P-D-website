@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CalendarDays, ClipboardCheck, Clock3, Eye, MapPin, Search, ShieldCheck, Smartphone, Star, Stethoscope, TicketCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, ClipboardCheck, Clock3, Eye, MapPin, Search, ShieldCheck, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api";
 
@@ -112,7 +112,7 @@ export default function Home() {
             <ul className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-xl" aria-label="Matching doctors">
               {suggestions.map((doctor) => (
                 <li key={doctor.id}>
-                  <Link href={`/doctors/${doctor.id}`} onClick={() => setSuggestions([])} className="block border-b border-slate-100 px-5 py-3 last:border-0 hover:bg-blue-50">
+                  <Link href={`/doctors?${new URLSearchParams({ q: doctor.name, ...(city ? { city } : {}) }).toString()}`} onClick={() => setSuggestions([])} className="block border-b border-slate-100 px-5 py-3 last:border-0 hover:bg-blue-50">
                     <span className="block font-semibold text-slate-900">{doctor.name}</span>
                     <span className="mt-0.5 block text-sm text-slate-500">{doctor.specialty}{doctor.clinic ? ` · ${doctor.clinic}` : ""}</span>
                   </Link>
@@ -148,10 +148,10 @@ export default function Home() {
           </div>
           <div className="mt-12 grid items-start gap-[30px] md:grid-cols-3">
             {[
-              [Search, "Search Doctor", "Find your doctor by name, specialty, or clinic location using our smart search."],
-              [TicketCheck, "Book Token", "Get your digital OPD token instantly. No phone calls, no physical queues."],
-              [Clock3, "Track & Visit", "Monitor live queue status and visit the clinic only when it's your turn."],
-            ].map(([Icon, title, text], index) => (
+              ["Search Doctor", "Find your doctor by name, specialty, or clinic location using our smart search."],
+              ["Book Token", "Get your digital OPD token instantly. No phone calls, no physical queues."],
+              ["Track & Visit", "Monitor live queue status and visit the clinic only when it's your turn."],
+            ].map(([title, text], index) => (
               <div key={String(title)} className={`group relative cursor-pointer overflow-hidden rounded-2xl border px-[25px] pb-[26px] pt-[38px] shadow-sm transition-all duration-300 ease-out hover:-translate-y-2 hover:shadow-[0_18px_35px_rgba(15,23,42,0.12)] ${
                 index === 0
                   ? "h-[433px] border-[#bfd0ff] bg-[linear-gradient(145deg,#f1f5ff_0%,#f8faff_55%,#ffffff_100%)] hover:border-[#1768ef] hover:bg-[linear-gradient(145deg,#eaf1ff_0%,#f5f8ff_55%,#ffffff_100%)]"
