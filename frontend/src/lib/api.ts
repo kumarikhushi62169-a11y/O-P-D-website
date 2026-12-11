@@ -1,14 +1,13 @@
+import { API_BASE_URL } from "./apiConfig";
+
+export { API_BASE_URL } from "./apiConfig";
+
 export type ApiResponse<T> = {
   success: true;
   data: T;
   message?: string;
   pagination?: { page: number; limit: number; total: number };
 };
-
-const configuredApiUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\/+$/, "");
-
-export const API_BASE_URL = configuredApiUrl
-  || (process.env.NODE_ENV === "development" ? "http://localhost:4000" : "");
 
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<ApiResponse<T>> {
   if (!API_BASE_URL) {

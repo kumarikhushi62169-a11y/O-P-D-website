@@ -2,7 +2,7 @@ import "dotenv/config";
 import { z } from "zod";
 
 const envSchema = z.object({
-  PORT: z.coerce.number().int().positive().default(4000),
+  PORT: z.coerce.number().int().positive().default(4100),
   MONGODB_URI: z.string().trim().min(1).optional(),
   MONGODB_DB_NAME: z.string().trim().min(1).default("opd_care_db"),
   JWT_SECRET: z.string().min(32).refine((value) => !/^(replace|change-me|development-only)/i.test(value)),

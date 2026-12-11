@@ -23,10 +23,11 @@ services:
 
   - type: web
     name: opd-care-frontend
-    runtime: static
+    runtime: node
     rootDir: frontend
     buildCommand: npm install && npm run build
-    staticPublishPath: ./out
+    startCommand: npm run start
+    healthCheckPath: /
     envVars:
       - key: NEXT_PUBLIC_API_BASE_URL
         fromService:
