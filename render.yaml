@@ -16,7 +16,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGIN
-        value: https://o-p-d-website-4.onrender.com
+        value: https://o-p-d-website-4.onrender.com,https://opd-booking-frontend.vercel.app
 
   - type: web
     name: opd-care-frontend
