@@ -10,14 +10,14 @@ export type ApiResponse<T> = {
 };
 
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<ApiResponse<T>> {
-  if (!API_BASE_URL) {
-    throw new Error("The backend API URL is not configured. Set NEXT_PUBLIC_API_BASE_URL.");
-  }
-
   const headers = new Headers(init.headers);
   if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  const queryIndex = path.indexOf("?");
+  const pathname = queryIndex === -1 ? path : path.slice(0, queryIndex);
+  const query = queryIndex === -1 ? "" : path.slice(queryIndex);
+  const proxyPath = `${pathname.replace(/\/+$/, "")}/${query}`;
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(proxyPath, {
     ...init,
     headers,
     credentials: "include",
