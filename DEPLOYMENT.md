@@ -35,10 +35,10 @@ The migration connects to local source database `opd_care_db` read-only, targets
 
 The root `render.yaml` defines the backend and Next.js frontend as Node web services. The frontend runs with `next start`; doctor profiles load through the browser API client at runtime. The production build does not fetch backend data, so it can complete while the API is starting or temporarily unavailable. API failures remain visible in the existing page error states.
 
-1. Connect this repository to Render and create the services from the root Blueprint. The Blueprint links `CORS_ORIGIN` to the frontend URL and `NEXT_PUBLIC_API_BASE_URL` to the backend URL automatically.
-2. On the backend, set `MONGODB_URI` to the Atlas URI and keep `MONGODB_DB_NAME=test`. Set `NODE_ENV=production` and a random `JWT_SECRET` of at least 32 characters. The Atlas URI is backend-only.
+1. Keep the two existing Render services. Set the environment values below in each service's Render dashboard; do not create replacement services from the Blueprint.
+2. On the backend, set `MONGODB_URI` to the Atlas URI and keep `MONGODB_DB_NAME=test`. Set `NODE_ENV=production`, `CORS_ORIGIN=https://o-p-d-website-4.onrender.com`, and a random `JWT_SECRET` of at least 32 characters. The Atlas URI is backend-only.
 3. In Atlas Network Access, allow the backend's outbound IP range using the supported Render egress addresses for the selected service/region. Avoid `0.0.0.0/0` when a narrower supported rule is available.
 4. Verify `https://<backend-host>/api/health` and `https://<backend-host>/api/doctors?page=1&limit=100`. The API should return the 16 published doctors from the local catalog.
-5. The Blueprint supplies `NEXT_PUBLIC_API_BASE_URL` from the backend service URL. After both services are healthy, verify doctor search, profiles, booking, contact, login/admin, and token tracking against the deployed services.
+5. Set `NEXT_PUBLIC_API_BASE_URL=https://o-p-d-website-2.onrender.com` in the existing frontend service before redeploying; Next.js embeds this public value during production build. After both services are healthy, verify doctor search, profiles, booking, contact, login/admin, and token tracking against the deployed services.
 
 Render service URLs, Atlas credentials/network access, and account-level deploy actions are not stored in this repository. Do not treat this configuration as a completed deployment until the live health and API checks pass.
