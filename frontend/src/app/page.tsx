@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ClipboardCheck, Clock3, Eye, MapPin, Search, ShieldCheck, Star } from "lucide-react";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
 import doctorRecords from "@/data/doctors.json";
 
 const testimonials = [
@@ -26,16 +27,30 @@ type DoctorSuggestion = {
 };
 
 export default function Home() {
+  const router = useRouter();
   const [testimonial, setTestimonial] = useState(0);
   const [city, setCity] = useState("Agra");
   const [query, setQuery] = useState("");
   const cities = [...new Set(doctorRecords.map((doctor) => doctor.city))].sort((left, right) => left.localeCompare(right));
   const searchTerm = query.trim().toLocaleLowerCase();
   const suggestions: DoctorSuggestion[] = searchTerm.length < 2 ? [] : doctorRecords
-    .filter((doctor) => [doctor.name, doctor.specialty, doctor.clinic, doctor.city]
+    .filter((doctor) => (!city || doctor.city.toLocaleLowerCase() === city.toLocaleLowerCase())
+      && [doctor.name, doctor.specialty, doctor.clinic, doctor.city]
       .some((value) => value.toLocaleLowerCase().includes(searchTerm)))
     .slice(0, 6)
     .map(({ id, name, specialty, clinic }) => ({ id, name, specialty, clinic }));
+
+  function submitDoctorSearch(event: FormEvent<HTMLFormElement>): void {
+    event.preventDefault();
+    if (suggestions.length === 1) {
+      router.push(`/doctors/${suggestions[0].id}`);
+      return;
+    }
+    const params = new URLSearchParams();
+    if (query.trim()) params.set("q", query.trim());
+    if (city) params.set("city", city);
+    router.push(`/doctors?${params.toString()}`);
+  }
 
   function updateSearchQuery(value: string): void {
     setQuery(value);
@@ -54,7 +69,7 @@ export default function Home() {
             <p className="mx-auto mt-7 max-w-3xl text-[21px] leading-[1.45] text-slate-600 max-sm:mt-4 max-sm:text-base">Book virtual tokens instantly. Skip the waiting room and track your position in real-time.</p>
           </div>
           <div className="relative mx-auto mt-[52px] max-w-[1064px] max-sm:mt-8">
-          <form action="/doctors" className="grid h-[80px] overflow-visible rounded-[20px] border border-blue-200 bg-white shadow-[0_14px_35px_rgba(37,99,235,0.10)] md:grid-cols-[177px_1fr_211px] max-sm:h-auto max-sm:grid-cols-1 max-sm:p-2">
+          <form onSubmit={submitDoctorSearch} className="grid h-[80px] overflow-visible rounded-[20px] border border-blue-200 bg-white shadow-[0_14px_35px_rgba(37,99,235,0.10)] md:grid-cols-[177px_1fr_211px] max-sm:h-auto max-sm:grid-cols-1 max-sm:p-2">
             <label className="flex h-full items-center gap-2 border-b border-slate-200 px-7 md:border-b-0 md:border-r">
               <MapPin className="h-6 w-6 text-[#2572f4]" />
               <span className="sr-only">Select city</span>
@@ -75,7 +90,7 @@ export default function Home() {
             <ul className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-xl" aria-label="Matching doctors">
               {suggestions.map((doctor) => (
                 <li key={doctor.id}>
-                  <Link href={`/doctors?${new URLSearchParams({ q: doctor.name, ...(city ? { city } : {}) }).toString()}`} onClick={() => setQuery("")} className="block border-b border-slate-100 px-5 py-3 last:border-0 hover:bg-blue-50">
+                  <Link href={`/doctors/${doctor.id}`} onClick={() => setQuery("")} className="block border-b border-slate-100 px-5 py-3 last:border-0 hover:bg-blue-50">
                     <span className="block font-semibold text-slate-900">{doctor.name}</span>
                     <span className="mt-0.5 block text-sm text-slate-500">{doctor.specialty}{doctor.clinic ? ` · ${doctor.clinic}` : ""}</span>
                   </Link>
