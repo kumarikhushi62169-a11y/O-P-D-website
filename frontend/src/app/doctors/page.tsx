@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { Suspense, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { CircleCheck, Clock3, MapPin, Search, X } from "lucide-react";
 import { apiRequest } from "@/lib/api";
+import doctorRecords from "@/data/doctors.json";
 
 type Doctor = {
   id: string;
@@ -21,24 +22,19 @@ type Doctor = {
   initials: string;
 };
 
-type DoctorResponse = {
-  id: string;
-  name: string;
-  specialty: string;
-  profileImageUrl?: string | null;
-  clinic: string;
-  city: string;
-  timings: string;
-  fee: number | null;
-  open: boolean;
-  verified: boolean;
-};
-
 type BookingResult = {
   bookingReference: string;
   tokenLabel: string;
   queuePosition: number;
 };
+
+const allDoctors: Doctor[] = doctorRecords
+  .map((doctor) => ({
+    ...doctor,
+    profileImageUrl: doctor.profileImageUrl ?? null,
+    initials: doctor.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase(),
+  }))
+  .sort((left, right) => left.name.localeCompare(right.name));
 
 function DoctorAvatar({ doctor, loadEagerly = false }: { doctor: Doctor; loadEagerly?: boolean }) {
   const [imageFailed, setImageFailed] = useState(false);
@@ -79,72 +75,10 @@ function DoctorsSearch() {
   const [specialty, setSpecialty] = useState("");
   const [availability, setAvailability] = useState("");
   const [priceRange, setPriceRange] = useState("");
-  const [doctors, setDoctors] = useState<Doctor[]>([]);
-  const [specialties, setSpecialties] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
   const [bookingDoctor, setBookingDoctor] = useState<Doctor | null>(null);
   const [bookingResult, setBookingResult] = useState<BookingResult | null>(null);
   const [bookingError, setBookingError] = useState("");
   const [bookingSubmitting, setBookingSubmitting] = useState(false);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    apiRequest<string[]>("/api/doctors/specialties", { signal: controller.signal })
-      .then(({ data }) => {
-        setSpecialties([...data].sort((left, right) => left.localeCompare(right)));
-      })
-      .catch((error: unknown) => {
-        if (error instanceof Error && error.name === "AbortError") return;
-        setLoadError(error instanceof Error ? error.message : "Could not load search filters.");
-      });
-    return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => {
-      setLoading(true);
-      setLoadError("");
-      const params = new URLSearchParams();
-      if (query.trim()) params.set("q", query.trim());
-      params.set("page", "1");
-      params.set("limit", "100");
-      if (city) params.set("city", city);
-      if (specialty) params.set("specialty", specialty);
-      if (availability) params.set("availability", availability);
-      if (priceRange === "under-500") params.set("maxFee", "499");
-      if (priceRange === "500-1000") {
-        params.set("minFee", "500");
-        params.set("maxFee", "1000");
-      }
-      if (priceRange === "over-1000") params.set("minFee", "1001");
-
-      apiRequest<DoctorResponse[]>(`/api/doctors?${params}`, { signal: controller.signal })
-        .then(({ data }) => {
-          setDoctors(data
-            .map((doctor) => ({
-              ...doctor,
-              profileImageUrl: doctor.profileImageUrl ?? null,
-              initials: doctor.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase(),
-            }))
-            .sort((left, right) => left.name.localeCompare(right.name)));
-        })
-        .catch((error: unknown) => {
-          if (error instanceof Error && error.name === "AbortError") return;
-          setDoctors([]);
-          setLoadError(error instanceof Error ? error.message : "Could not load doctors.");
-        })
-        .finally(() => {
-          if (!controller.signal.aborted) setLoading(false);
-        });
-    }, 250);
-
-    return () => {
-      window.clearTimeout(timer);
-      controller.abort();
-    };
-  }, [availability, city, priceRange, query, specialty]);
 
   async function submitBooking(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -190,7 +124,20 @@ function DoctorsSearch() {
   tomorrow.setDate(tomorrow.getDate() + 1);
   const tomorrowValue = dateValue(tomorrow);
 
-  const filteredDoctors = doctors;
+  const specialties = [...new Set(allDoctors.map((doctor) => doctor.specialty))]
+    .sort((left, right) => left.localeCompare(right));
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const filteredDoctors = allDoctors.filter((doctor) => {
+    if (city && doctor.city.toLocaleLowerCase() !== city.toLocaleLowerCase()) return false;
+    if (specialty && doctor.specialty !== specialty) return false;
+    if (availability === "available" && !doctor.open) return false;
+    if (priceRange === "under-500" && (doctor.fee === null || doctor.fee >= 500)) return false;
+    if (priceRange === "500-1000" && (doctor.fee === null || doctor.fee < 500 || doctor.fee > 1000)) return false;
+    if (priceRange === "over-1000" && (doctor.fee === null || doctor.fee <= 1000)) return false;
+    if (normalizedQuery && ![doctor.name, doctor.specialty, doctor.clinic, doctor.city]
+      .some((value) => value.toLocaleLowerCase().includes(normalizedQuery))) return false;
+    return true;
+  });
 
   return (
     <div className="min-h-[calc(100vh-70px)] bg-white">
@@ -248,8 +195,6 @@ function DoctorsSearch() {
       </section>
 
       <section className="bg-slate-50 px-6 py-6 max-sm:px-4">
-        {loadError && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{loadError}</p>}
-        {loading && <p role="status" className="mb-4 text-sm text-slate-600">Loading doctors…</p>}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
           {filteredDoctors.map((doctor, index) => (
             <article key={doctor.id} className="flex flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/50 transition-all duration-300 hover:shadow-md hover:shadow-slate-300/30">
@@ -307,7 +252,7 @@ function DoctorsSearch() {
               </div>
             </article>
           ))}
-          {!loading && !loadError && filteredDoctors.length === 0 && (
+          {filteredDoctors.length === 0 && (
             <p className="col-span-full rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">No doctors match these filters.</p>
           )}
         </div>

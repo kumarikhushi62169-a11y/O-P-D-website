@@ -6,6 +6,7 @@ import { Suspense, useCallback, useEffect, useState, type FormEvent } from "reac
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, CircleCheck, Clock3, MapPin, TicketCheck, UserRound, X } from "lucide-react";
 import { apiRequest } from "@/lib/api";
+import doctorRecords from "@/data/doctors.json";
 
 type DoctorProfileData = {
   id: string;
@@ -45,14 +46,28 @@ type TokenDetails = {
   clinicName: string;
 };
 
+function currentIndiaDate(): string {
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const part = (type: string) => parts.find((value) => value.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+function emptyQueue(): DoctorProfileData["queue"] {
+  return { appointmentDate: currentIndiaDate(), status: "no-patients", servingToken: null, waitingCount: 0 };
+}
+
 function DoctorProfile() {
   const { doctorId } = useParams<{ doctorId: string }>();
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [doctor, setDoctor] = useState<DoctorProfileData | null>(null);
+  const initialRecord = doctorRecords.find((record) => record.id === doctorId);
+  const [doctor, setDoctor] = useState<DoctorProfileData | null>(() => initialRecord ? { ...initialRecord, queue: emptyQueue() } : null);
   const [failedProfileImageUrl, setFailedProfileImageUrl] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
   const [bookingOpen, setBookingOpen] = useState(searchParams.get("open") === "book");
   const [bookingError, setBookingError] = useState("");
   const [bookingResult, setBookingResult] = useState<BookingResult | null>(null);
@@ -67,31 +82,28 @@ function DoctorProfile() {
   const refreshDoctor = useCallback(async (): Promise<void> => {
     try {
       const { data } = await loadDoctor();
-      setDoctor(data);
-      setLoadError("");
-    } catch (error) {
-      setLoadError(error instanceof Error ? error.message : "Could not load this doctor's profile.");
-    } finally {
-      setLoading(false);
+      setDoctor((current) => current ? { ...current, queue: data.queue } : current);
+    } catch {
+      // The local profile remains available when the live queue API is offline.
     }
   }, [loadDoctor]);
 
   useEffect(() => {
     let active = true;
+    const record = doctorRecords.find((item) => item.id === doctorId);
+    if (!record) {
+      setDoctor(null);
+      return () => { active = false; };
+    }
+
+    setDoctor({ ...record, queue: emptyQueue() });
     const updateDoctor = () => {
       loadDoctor()
         .then(({ data }) => {
           if (!active) return;
-          setDoctor(data);
-          setLoadError("");
+          setDoctor((current) => current ? { ...current, queue: data.queue } : current);
         })
-        .catch((error: unknown) => {
-          if (!active) return;
-          setLoadError(error instanceof Error ? error.message : "Could not load this doctor's profile.");
-        })
-        .finally(() => {
-          if (active) setLoading(false);
-        });
+        .catch(() => undefined);
     };
     updateDoctor();
     const intervalId = window.setInterval(updateDoctor, 15000);
@@ -99,7 +111,7 @@ function DoctorProfile() {
       active = false;
       window.clearInterval(intervalId);
     };
-  }, [loadDoctor]);
+  }, [doctorId, loadDoctor]);
 
   async function submitBooking(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -176,9 +188,7 @@ function DoctorProfile() {
         <Link href="/doctors" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-blue-700">
           <ArrowLeft className="h-4 w-4" /> Back to doctors
         </Link>
-        {loadError && <p role="alert" className="mt-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">{loadError}</p>}
-        {loading && <p role="status" className="mt-8 text-slate-600">Loading doctor profile…</p>}
-        {!loading && !doctor && !loadError && <p role="alert" className="mt-8 text-slate-600">Doctor profile not found.</p>}
+        {!doctor && <p role="alert" className="mt-8 text-slate-600">Doctor profile not found.</p>}
         {doctor && (
           <>
             <section className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
