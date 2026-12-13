@@ -33,7 +33,7 @@ The migration connects to local source database `opd_care_db` read-only, targets
 
 ## Deploy services
 
-The root `render.yaml` defines the backend and Next.js frontend as Node web services. The public doctor directory and profile details are bundled from `frontend/src/data/doctors.json`; refresh this snapshot from the published Atlas-backed API and redeploy the frontend when doctor records change. Booking, live queue, token, contact, and account actions continue through the frontend `/api/*` proxy to the backend. The proxy keeps browser requests same-origin while preserving the backend integrations.
+The root `render.yaml` defines the backend and Next.js frontend as Node web services. The public doctor directory, homepage doctor suggestions/city choices, and profile details are bundled from `frontend/src/data/doctors.json`; refresh this snapshot from the published Atlas-backed API and redeploy the frontend when doctor records change. Booking, live queue, token, contact, and account actions continue through the frontend `/api/*` proxy to the backend. The proxy keeps browser requests same-origin while preserving the backend integrations.
 
 1. Keep the two existing Render services. Set the environment values below in each service's Render dashboard; do not create replacement services from the Blueprint.
 2. On the backend, set `MONGODB_URI` to the Atlas URI and keep `MONGODB_DB_NAME=test`. Set `NODE_ENV=production`, `CORS_ORIGIN=https://o-p-d-website-4.onrender.com,https://opd-booking-frontend.vercel.app`, and a random `JWT_SECRET` of at least 32 characters. If Vercel shows a different production domain in Project Settings → Domains, use that exact origin in `CORS_ORIGIN` instead. The Atlas URI is backend-only.

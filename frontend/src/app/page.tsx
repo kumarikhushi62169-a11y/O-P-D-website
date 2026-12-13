@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ClipboardCheck, Clock3, Eye, MapPin, Search, ShieldCheck, Star } from "lucide-react";
-import { useEffect, useState } from "react";
-import { apiRequest } from "@/lib/api";
+import { useState } from "react";
+import doctorRecords from "@/data/doctors.json";
 
 const testimonials = [
   {
@@ -27,55 +27,18 @@ type DoctorSuggestion = {
 
 export default function Home() {
   const [testimonial, setTestimonial] = useState(0);
-  const [cities, setCities] = useState<string[]>([]);
-  const [cityError, setCityError] = useState("");
   const [city, setCity] = useState("Agra");
   const [query, setQuery] = useState("");
-  const [suggestions, setSuggestions] = useState<DoctorSuggestion[]>([]);
-  const [searchError, setSearchError] = useState("");
-
-  useEffect(() => {
-    const controller = new AbortController();
-    apiRequest<string[]>("/api/clinics/cities", { signal: controller.signal })
-      .then(({ data }) => setCities(data))
-      .catch((error: unknown) => {
-        if (error instanceof Error && error.name === "AbortError") return;
-        setCityError(error instanceof Error ? error.message : "Could not load clinic cities.");
-      });
-    return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
-    const searchTerm = query.trim();
-    if (searchTerm.length < 2) return;
-
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => {
-      const params = new URLSearchParams({ q: searchTerm, limit: "6" });
-      apiRequest<DoctorSuggestion[]>(`/api/doctors?${params}`, { signal: controller.signal })
-        .then(({ data }) => {
-          setSuggestions(data);
-          setSearchError("");
-        })
-        .catch((error: unknown) => {
-          if (error instanceof Error && error.name === "AbortError") return;
-          setSuggestions([]);
-          setSearchError(error instanceof Error ? error.message : "Could not search doctors.");
-        });
-    }, 200);
-
-    return () => {
-      window.clearTimeout(timeoutId);
-      controller.abort();
-    };
-  }, [query]);
+  const cities = [...new Set(doctorRecords.map((doctor) => doctor.city))].sort((left, right) => left.localeCompare(right));
+  const searchTerm = query.trim().toLocaleLowerCase();
+  const suggestions: DoctorSuggestion[] = searchTerm.length < 2 ? [] : doctorRecords
+    .filter((doctor) => [doctor.name, doctor.specialty, doctor.clinic, doctor.city]
+      .some((value) => value.toLocaleLowerCase().includes(searchTerm)))
+    .slice(0, 6)
+    .map(({ id, name, specialty, clinic }) => ({ id, name, specialty, clinic }));
 
   function updateSearchQuery(value: string): void {
     setQuery(value);
-    if (value.trim().length < 2) {
-      setSuggestions([]);
-      setSearchError("");
-    }
   }
 
   const changeTestimonial = (offset: number) => {
@@ -112,7 +75,7 @@ export default function Home() {
             <ul className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-xl" aria-label="Matching doctors">
               {suggestions.map((doctor) => (
                 <li key={doctor.id}>
-                  <Link href={`/doctors?${new URLSearchParams({ q: doctor.name, ...(city ? { city } : {}) }).toString()}`} onClick={() => setSuggestions([])} className="block border-b border-slate-100 px-5 py-3 last:border-0 hover:bg-blue-50">
+                  <Link href={`/doctors?${new URLSearchParams({ q: doctor.name, ...(city ? { city } : {}) }).toString()}`} onClick={() => setQuery("")} className="block border-b border-slate-100 px-5 py-3 last:border-0 hover:bg-blue-50">
                     <span className="block font-semibold text-slate-900">{doctor.name}</span>
                     <span className="mt-0.5 block text-sm text-slate-500">{doctor.specialty}{doctor.clinic ? ` · ${doctor.clinic}` : ""}</span>
                   </Link>
@@ -120,9 +83,7 @@ export default function Home() {
               ))}
             </ul>
           )}
-          {searchError && <p role="status" className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-600 shadow">{searchError}</p>}
           </div>
-          {cityError && <p role="status" className="mt-2 text-sm text-slate-600">{cityError}</p>}
           <p className="mt-8 flex items-center justify-center gap-3 text-[17px] font-medium text-slate-600"><span className="text-[#1d66ed]">Instant booking</span><span className="text-slate-400">•</span><span className="text-[#1d66ed]">Live tracking</span></p>
           <div className="absolute left-1/2 top-[530px] z-10 grid h-[150px] w-[1064px] -translate-x-1/2 grid-cols-3 rounded-2xl border border-slate-200 bg-white shadow-[0_12px_28px_rgba(15,23,42,0.10)] max-sm:static max-sm:mt-12 max-sm:h-auto max-sm:w-full max-sm:grid-cols-1">
             {[
