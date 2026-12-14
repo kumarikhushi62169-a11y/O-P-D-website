@@ -4,7 +4,7 @@ import { brand } from "@/config/brand";
 export function Footer() {
   return (
     <footer className="mt-auto bg-slate-900 text-slate-300">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-4 lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
         <div>
           <div className="mb-3 flex items-center gap-2 text-xl font-bold text-white">
             <span className="text-2xl italic text-[#12a9ba]">M</span>

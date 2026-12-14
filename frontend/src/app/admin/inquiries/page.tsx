@@ -122,7 +122,7 @@ export default function AdminInquiriesPage() {
         <header className="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.12em] text-primary">MKite Admin</p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">Contact inbox</h1>
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Contact inbox</h1>
             <p className="mt-2 text-sm text-slate-600">Review and manage messages sent through your website.</p>
             {adminName && <p className="mt-3 text-sm font-medium text-slate-700">Signed in as {adminName}</p>}
           </div>
@@ -214,7 +214,7 @@ export default function AdminInquiriesPage() {
                         )}
                       </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:gap-3">
                       <time className="text-xs text-slate-500">
                         {inquiry.createdAt ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(inquiry.createdAt)) : "Date unavailable"}
                       </time>

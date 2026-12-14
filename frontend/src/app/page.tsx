@@ -106,7 +106,7 @@ export default function Home() {
           )}
           </div>
           <p className="mt-8 flex items-center justify-center gap-3 text-[17px] font-medium text-slate-600"><span className="text-[#1d66ed]">Instant booking</span><span className="text-slate-400">•</span><span className="text-[#1d66ed]">Live tracking</span></p>
-          <ScrollReveal className="relative z-10 mx-auto mt-[71px] grid w-full max-w-[1024px] grid-cols-1 rounded-2xl border border-slate-200 bg-[linear-gradient(110deg,#f6f8ff_0%,#ffffff_52%,#f2fbf7_100%)] shadow-[0_12px_28px_rgba(15,23,42,0.10)] md:min-h-[156px] md:grid-cols-3">
+          <ScrollReveal className="relative z-10 mx-auto mt-12 grid w-full max-w-[1024px] grid-cols-1 rounded-2xl border border-slate-200 bg-[linear-gradient(110deg,#f6f8ff_0%,#ffffff_52%,#f2fbf7_100%)] shadow-[0_12px_28px_rgba(15,23,42,0.10)] sm:mt-14 md:mt-[71px] md:min-h-[156px] md:grid-cols-3">
             {[
               [UsersRound, "Trusted by", "97,000+", "Happy Patients", "bg-[#d8f2ec]", "text-[#159b80]"],
               [Clock3, "Time Saved", "45+ Min", "Per Visit", "bg-[#dce7ff]", "text-[#1d66ed]"],
@@ -125,8 +125,8 @@ export default function Home() {
       <section className="bg-slate-50 pt-14 pb-16 sm:pt-16 sm:pb-20 lg:pt-20">
         <div className="mx-auto max-w-[1103px] px-4 sm:px-6 lg:px-0">
           <ScrollReveal className="mx-auto max-w-2xl text-center">
-            <h2 className="text-[38px] leading-tight font-bold text-slate-900">How It Works</h2>
-            <p className="mt-4 text-[20px] text-slate-600">Get your virtual token in 3 simple steps</p>
+            <h2 className="text-[clamp(1.75rem,5vw,2.375rem)] leading-tight font-bold text-slate-900">How It Works</h2>
+            <p className="mt-4 text-base text-slate-600 sm:text-xl">Get your virtual token in 3 simple steps</p>
           </ScrollReveal>
           <div className="mt-10 grid items-start gap-5 sm:mt-12 sm:gap-6 md:grid-cols-3">
             {[

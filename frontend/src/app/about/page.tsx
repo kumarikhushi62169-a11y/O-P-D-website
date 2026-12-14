@@ -6,7 +6,7 @@ export default function AboutPage() {
     <div>
       <section className="flex min-h-[450px] items-center justify-center bg-[radial-gradient(circle_at_1px_1px,rgba(37,99,235,0.035)_1px,transparent_0),linear-gradient(120deg,#f8fbff_0%,#f4f8ff_100%)] bg-[size:22px_22px,auto] px-4 py-20 text-center sm:px-6">
         <ScrollReveal className="mx-auto max-w-6xl">
-          <h1 className="text-[clamp(2.6rem,4vw,4.75rem)] leading-[1.02] font-bold tracking-[-0.035em] text-slate-900">
+          <h1 className="text-[clamp(2.1rem,7vw,4.75rem)] leading-[1.02] font-bold tracking-[-0.035em] text-slate-900">
             Making Healthcare <span className="text-[#2864f0]">Accessible</span>
             <br />
             and <span className="text-[#2864f0]">Efficient</span>
@@ -86,12 +86,12 @@ export default function AboutPage() {
           ].map(({ title, subtitle, Icon, iconStyle, items }, index) => (
             <ScrollReveal key={title} className="h-full" delay={index * 140}>
               <article className={`min-h-[330px] rounded-[20px] border border-slate-300 bg-white p-5 shadow-none transition-all duration-300 ease-out hover:-translate-y-2 sm:p-7 ${index === 0 ? "hover:border-[#2864f0] hover:bg-[#f5f8ff] hover:shadow-[0_18px_32px_rgba(37,99,235,0.16)]" : "hover:border-[#079b70] hover:bg-[#f0fdf7] hover:shadow-[0_18px_32px_rgba(5,150,105,0.14)]"}`}>
-                <div className="flex items-center gap-4">
+                <div className="flex min-w-0 items-center gap-3 sm:gap-4">
                   <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl ${iconStyle}`}>
                     <Icon className="h-6 w-6" strokeWidth={2.2} />
                   </span>
-                  <div>
-                    <h3 className="text-[24px] leading-tight font-bold text-slate-900">{title}</h3>
+                  <div className="min-w-0">
+                    <h3 className="text-[clamp(1.125rem,4.5vw,1.5rem)] leading-tight font-bold text-slate-900">{title}</h3>
                     <p className="mt-1 text-[16px] text-slate-500">{subtitle}</p>
                   </div>
                 </div>
