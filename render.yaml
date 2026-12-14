@@ -16,15 +16,4 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGIN
-        value: https://o-p-d-website-4.onrender.com,https://opd-booking-frontend.vercel.app
-
-  - type: web
-    name: opd-care-frontend
-    runtime: node
-    rootDir: frontend
-    buildCommand: npm install && npm run build
-    startCommand: npm run start
-    healthCheckPath: /
-    envVars:
-      - key: NEXT_PUBLIC_API_BASE_URL
-        value: https://o-p-d-website-1.onrender.com
+        value: https://opd-booking-frontend.vercel.app
