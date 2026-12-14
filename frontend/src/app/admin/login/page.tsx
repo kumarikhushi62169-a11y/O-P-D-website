@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LockKeyhole } from "lucide-react";
 import { apiRequest } from "@/lib/api";
+import { ScrollReveal } from "@/components/ScrollReveal";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -40,7 +41,8 @@ export default function AdminLoginPage() {
 
   return (
     <main className="grid min-h-[calc(100vh-70px)] place-items-center bg-slate-50 px-4 py-12">
-      <form onSubmit={submitLogin} className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9">
+      <ScrollReveal className="w-full max-w-md">
+      <form onSubmit={submitLogin} className="w-full rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-9">
         <span className="grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-primary">
           <LockKeyhole className="h-6 w-6" />
         </span>
@@ -62,6 +64,7 @@ export default function AdminLoginPage() {
           {submitting ? "Signing in…" : "Sign in securely"}
         </button>
       </form>
+      </ScrollReveal>
     </main>
   );
 }

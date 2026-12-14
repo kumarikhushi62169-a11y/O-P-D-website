@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { apiRequest } from "@/lib/api";
+import { ScrollReveal } from "@/components/ScrollReveal";
 
 export default function DoctorRegistrationPage() {
   const [error, setError] = useState("");
@@ -35,7 +36,8 @@ export default function DoctorRegistrationPage() {
 
   return (
     <section className="bg-slate-50 px-4 py-12">
-      <form onSubmit={submitRegistration} className="mx-auto grid max-w-3xl gap-5 rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
+      <ScrollReveal className="mx-auto max-w-3xl">
+      <form onSubmit={submitRegistration} className="grid gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <div><p className="text-sm font-bold text-primary">STEP 1 OF 6</p><h1 className="mt-2 text-2xl font-bold text-slate-900">Doctor Registration</h1></div>
         <fieldset className="grid gap-4 sm:grid-cols-2">
           <legend className="mb-2 text-sm font-bold text-slate-900">Personal Information</legend>
@@ -50,6 +52,7 @@ export default function DoctorRegistrationPage() {
         {success && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{success}</p>}
         <button type="submit" disabled={Boolean(success)} className="h-12 rounded-lg bg-primary font-semibold text-white disabled:opacity-60">{success ? "Registration Submitted" : "Continue Registration"}</button>
       </form>
+      </ScrollReveal>
     </section>
   );
 }

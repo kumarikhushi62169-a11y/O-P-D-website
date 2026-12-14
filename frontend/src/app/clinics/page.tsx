@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api";
+import { ScrollReveal } from "@/components/ScrollReveal";
 
 type ClinicSummary = {
   id: string;
@@ -47,11 +48,13 @@ export default function ClinicsPage() {
       {!loading && clinics.length > 0 && (
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {clinics.map((clinic) => (
-            <article key={clinic.id} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <ScrollReveal key={clinic.id} className="h-full">
+            <article className="h-full break-words rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
               <h2 className="text-lg font-bold text-slate-900">{clinic.name}</h2>
               <p className="mt-2 text-sm text-slate-600">{[clinic.address, clinic.city, clinic.state, clinic.pincode].filter(Boolean).join(", ")}</p>
               <p className="mt-4 text-sm font-medium text-slate-700">{clinic.doctorCount} listed {clinic.doctorCount === 1 ? "doctor" : "doctors"}</p>
             </article>
+            </ScrollReveal>
           ))}
         </div>
       )}

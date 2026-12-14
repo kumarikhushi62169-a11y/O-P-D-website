@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { apiRequest } from "@/lib/api";
+import { ScrollReveal } from "@/components/ScrollReveal";
 
 export default function LoginPage() {
   const [error, setError] = useState("");
@@ -30,7 +31,8 @@ export default function LoginPage() {
 
   return (
     <section className="grid min-h-[calc(100vh-8rem)] place-items-center bg-slate-50 px-4 py-12">
-      <form onSubmit={submitLogin} className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
+      <ScrollReveal className="w-full max-w-md">
+      <form onSubmit={submitLogin} className="w-full rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <h1 className="text-2xl font-bold text-slate-900">Login</h1>
         <p className="mt-2 text-sm text-slate-500">Sign in with your registered email or mobile number.</p>
         <label className="mt-6 block text-sm font-semibold text-slate-700">Mobile or Email<input name="identity" required className="mt-2 h-12 w-full rounded-lg border border-slate-200 px-3 font-normal outline-none focus:border-primary" /></label>
@@ -40,6 +42,7 @@ export default function LoginPage() {
         <button type="submit" className="mt-6 h-12 w-full rounded-lg bg-primary font-semibold text-white">Login</button>
         <p className="mt-5 text-center text-sm text-slate-600">New patient? <Link href="/register/patient" className="font-semibold text-primary">Register</Link></p>
       </form>
+      </ScrollReveal>
     </section>
   );
 }

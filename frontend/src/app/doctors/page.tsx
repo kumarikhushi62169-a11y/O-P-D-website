@@ -7,6 +7,8 @@ import { useSearchParams } from "next/navigation";
 import { CircleCheck, Clock3, MapPin, Search, X } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import doctorRecords from "@/data/doctors.json";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { matchesWordPrefix } from "@/lib/search";
 
 type Doctor = {
   id: string;
@@ -135,13 +137,13 @@ function DoctorsSearch() {
     if (priceRange === "500-1000" && (doctor.fee === null || doctor.fee < 500 || doctor.fee > 1000)) return false;
     if (priceRange === "over-1000" && (doctor.fee === null || doctor.fee <= 1000)) return false;
     if (normalizedQuery && ![doctor.name, doctor.specialty, doctor.clinic, doctor.city]
-      .some((value) => value.toLocaleLowerCase().includes(normalizedQuery))) return false;
+      .some((value) => matchesWordPrefix(value, normalizedQuery))) return false;
     return true;
   });
 
   return (
     <div className="min-h-[calc(100vh-70px)] bg-white">
-      <section className="mx-auto max-w-none px-10 pb-8 pt-7 max-sm:px-4 max-sm:pt-6">
+      <section className="mx-auto max-w-none px-4 pb-8 pt-6 sm:px-6 lg:px-10 lg:pt-7">
         <h1 className="text-[23px] leading-[30px] font-bold text-slate-900">Search &amp; Filter</h1>
         <form className="mt-6 grid gap-5 md:grid-cols-[0.78fr_1fr]" onSubmit={(event) => event.preventDefault()}>
           <label className="relative block self-center">
@@ -194,10 +196,11 @@ function DoctorsSearch() {
         </form>
       </section>
 
-      <section className="bg-slate-50 px-6 py-6 max-sm:px-4">
+      <section className="bg-slate-50 px-4 py-6 sm:px-6">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
           {filteredDoctors.map((doctor, index) => (
-            <article key={doctor.id} className="flex flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/50 transition-all duration-300 hover:shadow-md hover:shadow-slate-300/30">
+            <ScrollReveal key={doctor.id} className="h-full" delay={(index % 4) * 70}>
+            <article className="flex h-full flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/50 transition-all duration-300 hover:shadow-md hover:shadow-slate-300/30">
               <div className="flex flex-col items-center pb-1 pt-3 sm:pt-4">
                 <DoctorAvatar doctor={doctor} loadEagerly={index < 4} />
                 <h2 className="mt-1.5 max-w-full truncate px-1 text-center text-sm font-bold leading-tight tracking-tight text-slate-900 sm:mt-2 sm:text-base">{doctor.name}</h2>
@@ -251,6 +254,7 @@ function DoctorsSearch() {
                 </div>
               </div>
             </article>
+            </ScrollReveal>
           ))}
           {filteredDoctors.length === 0 && (
             <p className="col-span-full rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">No doctors match these filters.</p>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ChevronLeft, ChevronRight, LogOut, Mail, Phone, RefreshCw } from "lucide-react";
 import { apiRequest } from "@/lib/api";
+import { ScrollReveal } from "@/components/ScrollReveal";
 
 type InquiryStatus = "new" | "resolved";
 type StatusFilter = "all" | InquiryStatus;
@@ -117,7 +118,8 @@ export default function AdminInquiriesPage() {
   return (
     <main className="min-h-[calc(100vh-70px)] bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
-        <header className="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <ScrollReveal>
+        <header className="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.12em] text-primary">MKite Admin</p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">Contact inbox</h1>
@@ -135,6 +137,7 @@ export default function AdminInquiriesPage() {
             </button>
           </div>
         </header>
+        </ScrollReveal>
 
         {error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
 
@@ -144,10 +147,12 @@ export default function AdminInquiriesPage() {
             { label: "New", count: inbox?.counts.new ?? 0, style: "text-blue-700" },
             { label: "Resolved", count: inbox?.counts.resolved ?? 0, style: "text-emerald-700" },
           ].map((item) => (
-            <div key={item.label} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <ScrollReveal key={item.label} className="h-full">
+            <div className="h-full rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
               <p className="text-sm font-medium text-slate-500">{item.label}</p>
               <p className={`mt-2 text-3xl font-bold ${item.style}`}>{item.count}</p>
             </div>
+            </ScrollReveal>
           ))}
         </section>
 
@@ -185,7 +190,8 @@ export default function AdminInquiriesPage() {
           ) : (
             <div className="divide-y divide-slate-100">
               {inbox.inquiries.map((inquiry) => (
-                <article key={inquiry.id} className="p-5 sm:p-6">
+                <ScrollReveal key={inquiry.id}>
+                <article className="break-words p-5 sm:p-6">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -225,6 +231,7 @@ export default function AdminInquiriesPage() {
                   </div>
                   <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">{inquiry.message}</p>
                 </article>
+                </ScrollReveal>
               ))}
             </div>
           )}

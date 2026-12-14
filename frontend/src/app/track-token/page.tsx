@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useState, type FormEvent } from "reac
 import { useSearchParams } from "next/navigation";
 import { io } from "socket.io-client";
 import { API_BASE_URL, apiRequest } from "@/lib/api";
+import { ScrollReveal } from "@/components/ScrollReveal";
 
 type TokenDetails = {
   doctorId: string;
@@ -120,7 +121,8 @@ function TrackTokenLookup() {
 
   return (
     <section className="mx-auto max-w-xl px-4 py-16">
-      <form onSubmit={submitLookup} className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm">
+      <ScrollReveal>
+      <form onSubmit={submitLookup} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <h1 className="text-2xl font-bold text-slate-900">Track My Token</h1>
         <p className="mt-2 text-sm text-slate-500">Enter the booking reference shown after you book your token.</p>
         <label className="mt-6 block text-sm font-semibold text-slate-700">Booking Reference
@@ -139,9 +141,11 @@ function TrackTokenLookup() {
           {loading ? "Checking…" : "Track Queue"}
         </button>
       </form>
+      </ScrollReveal>
 
       {token && (
-        <article className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm" aria-live="polite">
+        <ScrollReveal className="mt-6">
+        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-live="polite">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-sm font-semibold text-slate-500">Your OPD token</p>
@@ -162,6 +166,7 @@ function TrackTokenLookup() {
             </button>
           )}
         </article>
+        </ScrollReveal>
       )}
     </section>
   );

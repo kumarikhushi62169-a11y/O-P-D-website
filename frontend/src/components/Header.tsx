@@ -17,7 +17,7 @@ export function Header() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <nav className="mx-auto flex min-h-[70px] max-w-[1600px] items-center justify-between px-8 sm:px-10 lg:px-8" aria-label="Main navigation">
+      <nav className="mx-auto flex min-h-[70px] max-w-[1600px] items-center justify-between px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
         <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
           <span className="grid h-9 w-9 place-items-center text-[#12a9ba]" aria-hidden="true">
             <Activity className="h-8 w-8 stroke-[3]" />

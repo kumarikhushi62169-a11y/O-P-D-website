@@ -7,6 +7,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, CircleCheck, Clock3, MapPin, TicketCheck, UserRound, X } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import doctorRecords from "@/data/doctors.json";
+import { ScrollReveal } from "@/components/ScrollReveal";
 
 type DoctorProfileData = {
   id: string;
@@ -192,7 +193,8 @@ function DoctorProfile() {
         {doctor && (
           <>
             <section className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-              <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+              <ScrollReveal className="h-full">
+              <article className="h-full rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
                 <div className="flex items-start gap-5">
                   <div className="relative h-20 w-20 shrink-0">
                     <div className="grid h-full w-full place-items-center overflow-hidden rounded-full bg-blue-50 text-blue-700">
@@ -233,8 +235,10 @@ function DoctorProfile() {
                   Get Token
                 </button>
               </article>
+              </ScrollReveal>
 
-              <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8" aria-live="polite">
+              <ScrollReveal className="h-full">
+              <section className="h-full rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8" aria-live="polite">
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <p className="text-sm font-semibold uppercase tracking-wide text-emerald-700">Live OPD</p>
@@ -276,6 +280,7 @@ function DoctorProfile() {
                 )}
                 <p className="mt-4 text-xs text-slate-500">Queue status refreshes automatically every 15 seconds.</p>
               </section>
+              </ScrollReveal>
             </section>
 
             {bookingOpen && (
