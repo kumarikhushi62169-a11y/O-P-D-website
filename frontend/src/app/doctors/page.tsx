@@ -143,9 +143,9 @@ function DoctorsSearch() {
 
   return (
     <div className="doctors-responsive-page min-h-[calc(100vh-70px)] w-full min-w-0 max-w-full overflow-x-clip bg-white">
-      <section className="mx-auto w-full min-w-0 max-w-full px-4 pb-8 pt-6 sm:px-6 lg:px-10 lg:pt-7">
+      <section className="mx-auto w-full min-w-0 max-w-full px-4 pb-5 pt-4 sm:px-6 lg:px-10 lg:pt-5">
         <h1 className="text-[23px] leading-[30px] font-bold text-slate-900">Search &amp; Filter</h1>
-        <form className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-5" onSubmit={(event) => event.preventDefault()}>
+        <form className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-3" onSubmit={(event) => event.preventDefault()}>
           <label className="relative block min-w-0 self-center sm:col-span-2 lg:col-span-1">
             <span className="sr-only">Search doctors</span>
             <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
@@ -159,7 +159,7 @@ function DoctorsSearch() {
               placeholder="Search doctors..."
             />
           </label>
-          <div className="grid min-w-0 grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2 md:grid-cols-3 lg:col-span-1 lg:grid-cols-1 lg:gap-5">
+          <div className="grid min-w-0 grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2 md:grid-cols-3 lg:col-span-1 lg:grid-cols-1 lg:gap-3">
             <select
               name="specialty"
               aria-label="Filter by specialty"
@@ -196,8 +196,8 @@ function DoctorsSearch() {
         </form>
       </section>
 
-      <section className="w-full min-w-0 max-w-full overflow-x-clip bg-slate-50 px-4 py-6 sm:px-6 lg:px-10 lg:pt-20">
-        <div className="mx-auto grid w-full grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+      <section className="w-full min-w-0 max-w-full overflow-x-clip bg-slate-50 px-4 py-5 sm:px-6 lg:px-10 lg:pt-8">
+        <div className="mx-auto grid w-full grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
           {filteredDoctors.map((doctor, index) => (
             <ScrollReveal key={doctor.id} className="h-full" delay={(index % 4) * 70}>
             <article className="flex h-full flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/50 transition-all duration-300 hover:shadow-md hover:shadow-slate-300/30">
