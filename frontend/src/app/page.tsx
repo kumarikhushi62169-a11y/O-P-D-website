@@ -66,16 +66,16 @@ export default function Home() {
 
   return (
     <>
-      <section className="relative min-h-[640px] bg-[radial-gradient(circle_at_center,#dfefff_0%,#f4f8ff_42%,#eef5ff_100%)] pb-10 lg:min-h-[620px]">
-        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-          <ScrollReveal className="pt-12 sm:pt-16 lg:pt-[68px]">
-            <h1 className="text-[clamp(2.35rem,6vw,4rem)] leading-[1.05] font-bold tracking-[-0.045em] text-slate-950">Find Your <span className="text-[#1f67f1]">Doctor</span></h1>
+      <section className="relative min-h-[640px] w-full min-w-0 bg-[radial-gradient(circle_at_center,#dfefff_0%,#f4f8ff_42%,#eef5ff_100%)] pb-10 lg:min-h-[620px]">
+        <div className="mx-auto w-full max-w-7xl min-w-0 px-4 text-center sm:px-6 lg:px-8">
+          <ScrollReveal className="pt-7 sm:pt-16 lg:pt-[68px]">
+            <h1 className="text-[clamp(1.8rem,6vw,4rem)] leading-[1.05] font-bold tracking-[-0.045em] text-slate-950">Find Your <span className="text-[#1f67f1]">Doctor</span></h1>
             <p className="mx-auto mt-5 max-w-3xl text-base leading-[1.5] text-slate-600 sm:mt-7 sm:text-[21px]">Book virtual tokens instantly. Skip the waiting room and track your position in real-time.</p>
           </ScrollReveal>
-          <div className="relative mx-auto mt-8 max-w-[1064px] sm:mt-10 lg:mt-[52px]">
-          <ScrollReveal delay={120}>
-          <form onSubmit={submitDoctorSearch} className="grid min-h-[80px] overflow-visible rounded-[20px] border border-blue-500 bg-white p-2 shadow-[0_14px_35px_rgba(37,99,235,0.10)] transition-colors hover:border-blue-700 focus-within:border-blue-700 sm:grid-cols-[minmax(150px,177px)_minmax(0,1fr)] md:grid-cols-[177px_minmax(0,1fr)_211px] md:p-0">
-            <label className="flex min-h-12 items-center gap-2 rounded-t-[14px] border-b border-slate-200 bg-blue-50 px-3 sm:rounded-t-none sm:px-5 md:h-full md:rounded-l-[19px] md:border-b-0 md:border-r md:px-7">
+          <div className="relative mx-auto mt-7 w-full max-w-[1064px] min-w-0 sm:mt-10 lg:mt-[52px]">
+          <ScrollReveal className="w-full min-w-0" delay={120}>
+          <form onSubmit={submitDoctorSearch} className="grid min-h-[80px] w-full min-w-0 grid-cols-1 overflow-hidden rounded-[20px] border border-blue-500 bg-white p-2 shadow-[0_14px_35px_rgba(37,99,235,0.10)] transition-colors hover:border-blue-700 focus-within:border-blue-700 sm:grid-cols-[minmax(150px,177px)_minmax(0,1fr)] md:grid-cols-[177px_minmax(0,1fr)_211px] md:p-0">
+            <label className="flex min-h-[52px] min-w-0 items-center gap-2 rounded-t-[14px] border-b border-slate-200 bg-blue-50 px-3 sm:rounded-t-none sm:px-5 md:h-full md:rounded-l-[19px] md:border-b-0 md:border-r md:px-7">
               <MapPin className="h-6 w-6 text-[#2572f4]" />
               <span className="sr-only">Select city</span>
               <select name="city" aria-label="Select city" value={city} onChange={(event) => setCity(event.target.value)} className="w-full min-w-0 appearance-auto bg-transparent text-base font-bold text-[#1d66ed] outline-none sm:text-lg md:text-[20px]">
@@ -84,12 +84,12 @@ export default function Home() {
                 {cities.filter((item) => item !== "Agra").map((item) => <option key={item} value={item}>{item}</option>)}
               </select>
             </label>
-            <label className="relative z-20 flex min-h-12 min-w-0 items-center gap-3 px-3 sm:px-5 md:h-full md:px-6">
+            <label className="relative z-20 flex min-h-[60px] min-w-0 items-center gap-3 px-3 sm:px-5 md:h-full md:px-6">
               <Search className="h-7 w-7 text-[#93a9cc]" />
               <span className="sr-only">Search doctors</span>
               <input name="q" value={query} onChange={(event) => updateSearchQuery(event.target.value)} aria-label="Search doctors" autoComplete="off" className="w-full min-w-0 text-base text-slate-700 outline-none placeholder:text-[#7183a2] sm:text-lg md:text-[20px]" placeholder="Search by doctor name, clinic, or specialty..." />
             </label>
-            <button className="flex min-h-12 items-center justify-center gap-3 rounded-lg bg-[#1768ef] px-4 text-base font-bold text-white transition-colors hover:bg-blue-700 focus-visible:bg-blue-700 sm:col-span-2 md:col-span-1 md:h-full md:rounded-r-[19px] md:rounded-l-none md:text-[20px]" type="submit">Search <Search className="h-5 w-5 md:h-6 md:w-6" /></button>
+            <button className="flex min-h-[50px] min-w-0 items-center justify-center gap-3 rounded-lg bg-[#1768ef] px-4 text-base font-bold text-white transition-colors hover:bg-blue-700 focus-visible:bg-blue-700 sm:col-span-2 md:col-span-1 md:h-full md:rounded-r-[19px] md:rounded-l-none md:text-[20px]" type="submit">Search <Search className="h-5 w-5 md:h-6 md:w-6" /></button>
           </form>
           </ScrollReveal>
           {suggestions.length > 0 && (
@@ -105,14 +105,14 @@ export default function Home() {
             </ul>
           )}
           </div>
-          <p className="mt-8 flex items-center justify-center gap-3 text-[17px] font-medium text-slate-600"><span className="text-[#1d66ed]">Instant booking</span><span className="text-slate-400">•</span><span className="text-[#1d66ed]">Live tracking</span></p>
-          <ScrollReveal className="relative z-10 mx-auto mt-12 grid w-full max-w-[1024px] grid-cols-1 rounded-2xl border border-slate-200 bg-[linear-gradient(110deg,#f6f8ff_0%,#ffffff_52%,#f2fbf7_100%)] shadow-[0_12px_28px_rgba(15,23,42,0.10)] sm:mt-14 md:mt-[71px] md:min-h-[156px] md:grid-cols-3">
+          <p className="mt-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[15px] font-medium text-slate-600 sm:mt-8 sm:text-[17px]"><span className="text-[#1d66ed]">Instant booking</span><span className="text-slate-400">•</span><span className="text-[#1d66ed]">Live tracking</span></p>
+          <ScrollReveal className="relative z-10 mx-auto mt-8 grid w-full min-w-0 max-w-[1024px] grid-cols-1 rounded-2xl border border-slate-200 bg-[linear-gradient(110deg,#f6f8ff_0%,#ffffff_52%,#f2fbf7_100%)] shadow-[0_12px_28px_rgba(15,23,42,0.10)] sm:mt-14 md:mt-[71px] md:min-h-[156px] md:grid-cols-3">
             {[
               [UsersRound, "Trusted by", "97,000+", "Happy Patients", "bg-[#d8f2ec]", "text-[#159b80]"],
               [Clock3, "Time Saved", "45+ Min", "Per Visit", "bg-[#dce7ff]", "text-[#1d66ed]"],
               [ShieldCheck, "Security", "100%", "Secure Payments", "bg-[#dfe9ff]", "text-[#1d66ed]"],
             ].map(([Icon, kicker, value, label, iconBg, iconColor]) => (
-              <div key={String(label)} className={`group/stat relative z-0 flex items-center justify-center gap-3 border-b border-slate-200 px-3 py-5 transition-transform duration-300 ease-out hover:z-10 hover:scale-[1.04] last:border-b-0 md:border-b-0 md:px-2 md:py-7 lg:gap-4 lg:px-6 ${String(label) === "Per Visit" ? "md:translate-y-[3px]" : ""}`}>
+              <div key={String(label)} className={`group/stat relative z-0 flex min-w-0 items-center justify-center gap-3 border-b border-slate-200 px-3 py-5 transition-transform duration-300 ease-out hover:z-10 hover:scale-[1.04] last:border-b-0 md:border-b-0 md:px-2 md:py-7 lg:gap-4 lg:px-6 ${String(label) === "Per Visit" ? "md:translate-y-[3px]" : ""}`}>
                 <span className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl md:h-14 md:w-14 lg:h-16 lg:w-16 ${String(iconBg)}`}><Icon className={`h-6 w-6 lg:h-8 lg:w-8 ${String(iconColor)} stroke-[2.5]`} />{String(label) === "Per Visit" && <Zap aria-hidden="true" className="absolute -right-0.5 top-0.5 h-3.5 w-3.5 fill-amber-400 text-amber-500" />}</span>
                 <div className="min-w-0 text-left"><p className="text-[11px] font-bold tracking-[0.08em] text-slate-500 sm:text-xs">{String(kicker)}</p><p className={`mt-1 text-2xl leading-none font-bold lg:text-[31px] ${String(kicker) === "Trusted by" ? "text-[#0e9d7c]" : "text-[#1768ef]"}`}>{String(value)}</p><p className="mt-2 text-xs text-slate-600">{String(label)}</p></div>
                 {String(label) !== "Secure Payments" && <span aria-hidden="true" className="absolute bottom-1/2 right-0 hidden h-20 w-px translate-y-1/2 bg-slate-200 md:block" />}
@@ -128,13 +128,13 @@ export default function Home() {
             <h2 className="text-[clamp(1.75rem,5vw,2.375rem)] leading-tight font-bold text-slate-900">How It Works</h2>
             <p className="mt-4 text-base text-slate-600 sm:text-xl">Get your virtual token in 3 simple steps</p>
           </ScrollReveal>
-          <div className="mt-10 grid items-start gap-5 sm:mt-12 sm:gap-6 md:grid-cols-3">
+          <div className="mt-10 grid items-start gap-5 sm:mt-12 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[
               ["Search Doctor", "Find your doctor by name, specialty, or clinic location using our smart search."],
               ["Book Token", "Get your digital OPD token instantly. No phone calls, no physical queues."],
               ["Track & Visit", "Monitor live queue status and visit the clinic only when it's your turn."],
             ].map(([title, text], index) => (
-              <ScrollReveal key={String(title)} className="h-full" delay={index * 120}>
+              <ScrollReveal key={String(title)} className={`h-full ${index === 2 ? "sm:col-span-2 lg:col-span-1" : ""}`} delay={index * 120}>
               <div className={`group relative cursor-pointer overflow-hidden rounded-2xl border px-[25px] pb-[26px] pt-[38px] shadow-sm transition-all duration-300 ease-out hover:-translate-y-2 hover:shadow-[0_18px_35px_rgba(15,23,42,0.12)] ${
                 index === 0
                   ? "h-[433px] border-[#bfd0ff] bg-[linear-gradient(145deg,#f1f5ff_0%,#f8faff_55%,#ffffff_100%)] hover:border-[#1768ef] hover:bg-[linear-gradient(145deg,#eaf1ff_0%,#f5f8ff_55%,#ffffff_100%)]"
@@ -190,12 +190,12 @@ export default function Home() {
                   </div>
                 )}
                 <h3 className={`absolute left-[25px] flex items-center gap-[10px] text-[18px] font-bold text-slate-900 ${
-                  index === 0 ? "bottom-[105px]" : index === 1 ? "bottom-[83px]" : "bottom-[68px]"
+                  index === 0 ? "bottom-[105px]" : index === 1 ? "bottom-[83px]" : "bottom-[88px] sm:bottom-[68px] lg:bottom-[76px]"
                 }`}>
                   {index === 0 ? <Search className="h-5 w-5 text-[#1768ef]" /> : index === 1 ? <ClipboardCheck className="h-5 w-5 text-[#08aa83]" /> : <Eye className="h-5 w-5 text-[#7051d8]" />}
                   {String(title)}
                 </h3>
-                <p className="absolute bottom-8 left-[25px] right-[25px] text-[14px] leading-[1.55] text-slate-600">{String(text)}</p>
+                <p className="absolute bottom-4 left-[25px] right-[25px] text-[14px] leading-[1.55] text-slate-600 sm:bottom-8 lg:bottom-6">{String(text)}</p>
               </div>
               </ScrollReveal>
             ))}
@@ -231,7 +231,7 @@ export default function Home() {
             <h2 className="mt-2 text-3xl font-bold text-slate-900">What Doctors Say</h2>
             <p className="mt-3 text-slate-600">See why doctors trust MKite to manage their OPD and serve patients better.</p>
           </ScrollReveal>
-          <ScrollReveal className="relative mt-8 rounded-2xl border border-slate-200 bg-white px-10 py-8 text-center shadow-sm sm:p-8">
+          <ScrollReveal className="relative mt-8 rounded-2xl border border-slate-200 bg-white px-12 py-8 text-center shadow-sm sm:p-8">
             <div className="flex justify-center gap-1 text-amber-400">{[1,2,3,4,5].map((star) => <Star key={star} className="h-5 w-5 fill-current" />)}</div>
             <blockquote className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-slate-700">“{testimonials[testimonial].quote}”</blockquote>
             <p className="mt-6 font-bold text-slate-900">{testimonials[testimonial].name}</p>

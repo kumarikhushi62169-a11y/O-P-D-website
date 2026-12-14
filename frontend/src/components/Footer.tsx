@@ -25,9 +25,9 @@ export function Footer() {
         <div>
           <h3 className="mb-3 font-semibold text-white">Contact Us</h3>
           <div className="flex flex-col gap-2 text-sm">
-            <a href={`mailto:${brand.supportEmail}`} className="flex items-center gap-2 hover:text-white"><Mail className="h-4 w-4" />{brand.supportEmail}</a>
+            <a href={`mailto:${brand.supportEmail}`} className="flex min-w-0 items-center gap-2 break-all hover:text-white"><Mail className="h-4 w-4 shrink-0" /><span className="min-w-0">{brand.supportEmail}</span></a>
             <a href="https://wa.me/916395819007" className="hover:text-white">WhatsApp</a>
-            <p className="flex items-center gap-2"><MapPin className="h-4 w-4" />Uttar Pradesh, India</p>
+            <p className="flex items-center gap-2"><MapPin className="h-4 w-4 shrink-0" />Uttar Pradesh, India</p>
           </div>
         </div>
         <div>

@@ -48,8 +48,8 @@ export default function ContactPage() {
             <MessageCircle className="h-5 w-5" />
             We&apos;re Here to Help
           </p>
-          <h1 className="text-[clamp(2.25rem,9vw,4.75rem)] leading-[1.05] font-bold tracking-[-0.035em]">Get in Touch</h1>
-          <p className="mx-auto mt-7 max-w-[820px] text-lg leading-[1.45] text-blue-50 sm:text-[26px]">
+          <h1 className="text-[clamp(1.8rem,5vw,4rem)] leading-[1.05] font-bold tracking-[-0.035em]">Get in Touch</h1>
+          <p className="mx-auto mt-7 max-w-[820px] text-base leading-[1.45] text-blue-50 sm:text-2xl">
             Have questions, feedback, or need support? Our team is ready to assist you with any inquiries about MKite.
           </p>
         </ScrollReveal>

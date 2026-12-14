@@ -255,7 +255,7 @@ function DoctorProfile() {
                       ? "Patients are waiting for their turn."
                       : "No active tokens in today's queue."}
                 </p>
-                <dl className="mt-5 grid grid-cols-2 gap-3">
+                <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="rounded-xl bg-slate-50 p-4"><dt className="text-xs text-slate-500">Waiting</dt><dd className="mt-1 text-2xl font-bold text-slate-900">{doctor.queue.waitingCount}</dd></div>
                   <div className="rounded-xl bg-slate-50 p-4"><dt className="text-xs text-slate-500">Queue date</dt><dd className="mt-2 text-sm font-semibold text-slate-900">{doctor.queue.appointmentDate}</dd></div>
                 </dl>
@@ -307,7 +307,7 @@ function DoctorProfile() {
                     </div>
                     <fieldset className="grid gap-2">
                       <legend className="text-sm font-medium text-slate-700">Age (optional)</legend>
-                      <div className="grid grid-cols-[1fr_1fr] gap-3">
+                      <div className="grid grid-cols-2 gap-3">
                         <input name="age" type="number" min="0" placeholder="Age" className="h-12 w-full rounded-lg border border-slate-200 px-3" />
                         <select name="ageUnit" aria-label="Age unit" defaultValue="Years" className="h-12 w-full rounded-lg border border-slate-200 bg-white px-3">
                           <option>Days</option><option>Months</option><option>Years</option>

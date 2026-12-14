@@ -48,7 +48,7 @@ export default function PatientRegistrationPage() {
           <label className="text-sm font-semibold text-slate-700">Gender<select name="gender" required className="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3"><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option></select></label>
           <label className="text-sm font-semibold text-slate-700">Password *<input required name="password" type="password" minLength={8} maxLength={72} autoComplete="new-password" className="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3" /></label>
         </div>
-        <label className="flex items-start gap-2 text-sm text-slate-600"><input required name="privacyConsent" value="true" type="checkbox" className="mt-1" /> I consent to processing of my registration information.</label>
+        <label className="flex items-start gap-2 text-sm text-slate-600"><input required name="privacyConsent" value="true" type="checkbox" className="mt-1 shrink-0" /> I consent to processing of my registration information.</label>
         {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         {success && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{success}</p>}
         <button type="submit" disabled={Boolean(success)} className="h-12 rounded-lg bg-primary font-semibold text-white disabled:opacity-60">Create Account</button>

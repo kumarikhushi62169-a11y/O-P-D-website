@@ -154,11 +154,11 @@ function TrackTokenLookup() {
             <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold capitalize text-blue-700">{token.status}</span>
           </div>
           <dl className="mt-5 grid gap-3 text-sm text-slate-600">
-            <div className="flex justify-between gap-4"><dt>Doctor</dt><dd className="text-right font-medium text-slate-900">{token.doctorName}</dd></div>
-            <div className="flex justify-between gap-4"><dt>Clinic</dt><dd className="text-right font-medium text-slate-900">{token.clinicName}</dd></div>
-            <div className="flex justify-between gap-4"><dt>Appointment date</dt><dd className="font-medium text-slate-900">{token.appointmentDate}</dd></div>
-            <div className="flex justify-between gap-4"><dt>Queue position</dt><dd className="font-medium text-slate-900">{token.queuePosition || "—"}</dd></div>
-            <div className="flex justify-between gap-4"><dt>Estimated wait</dt><dd className="font-medium text-slate-900">{token.status === "waiting" ? `${token.estimatedWaitMinutes} min` : "—"}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="shrink-0">Doctor</dt><dd className="min-w-0 break-words text-right font-medium text-slate-900">{token.doctorName}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="shrink-0">Clinic</dt><dd className="min-w-0 break-words text-right font-medium text-slate-900">{token.clinicName}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="shrink-0">Appointment date</dt><dd className="min-w-0 break-words text-right font-medium text-slate-900">{token.appointmentDate}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="shrink-0">Queue position</dt><dd className="min-w-0 break-words font-medium text-slate-900">{token.queuePosition || "—"}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="shrink-0">Estimated wait</dt><dd className="min-w-0 break-words font-medium text-slate-900">{token.status === "waiting" ? `${token.estimatedWaitMinutes} min` : "—"}</dd></div>
           </dl>
           {token.status === "waiting" && (
             <button type="button" onClick={cancelBooking} disabled={cancelling} className="mt-6 h-11 w-full rounded-lg border border-red-200 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-60">

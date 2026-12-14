@@ -16,11 +16,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} h-full antialiased`}
+      className={`${inter.variable} h-full w-full antialiased`}
     >
-      <body className="min-h-full flex flex-col" suppressHydrationWarning>
+      <body className="flex min-h-full w-full min-w-0 flex-col" suppressHydrationWarning>
         <Header />
-        <main className="flex-1 pt-[70px]">{children}</main>
+        <main className="min-w-0 w-full max-w-full flex-1 pt-[70px]">{children}</main>
         <Footer />
       </body>
     </html>

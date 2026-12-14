@@ -204,8 +204,8 @@ export default function AdminInquiriesPage() {
                         {inquiry.name} <span className="mx-1 text-slate-300">•</span> {inquiry.category}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">
-                        <a href={`mailto:${inquiry.email}`} className="inline-flex items-center gap-1.5 hover:text-primary">
-                          <Mail className="h-4 w-4" />{inquiry.email}
+                        <a href={`mailto:${inquiry.email}`} className="inline-flex min-w-0 items-center gap-1.5 break-all hover:text-primary">
+                          <Mail className="h-4 w-4 shrink-0" />{inquiry.email}
                         </a>
                         {inquiry.phone && (
                           <a href={`tel:${inquiry.phone}`} className="inline-flex items-center gap-1.5 hover:text-primary">

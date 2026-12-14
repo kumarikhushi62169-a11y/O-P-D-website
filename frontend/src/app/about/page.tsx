@@ -6,12 +6,12 @@ export default function AboutPage() {
     <div>
       <section className="flex min-h-[450px] items-center justify-center bg-[radial-gradient(circle_at_1px_1px,rgba(37,99,235,0.035)_1px,transparent_0),linear-gradient(120deg,#f8fbff_0%,#f4f8ff_100%)] bg-[size:22px_22px,auto] px-4 py-20 text-center sm:px-6">
         <ScrollReveal className="mx-auto max-w-6xl">
-          <h1 className="text-[clamp(2.1rem,7vw,4.75rem)] leading-[1.02] font-bold tracking-[-0.035em] text-slate-900">
+          <h1 className="text-[clamp(1.8rem,5vw,4rem)] leading-[1.02] font-bold tracking-[-0.035em] text-slate-900">
             Making Healthcare <span className="text-[#2864f0]">Accessible</span>
             <br />
             and <span className="text-[#2864f0]">Efficient</span>
           </h1>
-          <p className="mx-auto mt-8 max-w-[980px] text-[clamp(1.05rem,1.45vw,1.7rem)] leading-[1.5] text-slate-600">MKite is revolutionizing the way patients and doctors interact, eliminating waiting room anxiety and bringing healthcare into the digital age.</p>
+          <p className="mx-auto mt-8 max-w-[980px] text-[clamp(1rem,1.2vw,1.5rem)] leading-[1.5] text-slate-600">MKite is revolutionizing the way patients and doctors interact, eliminating waiting room anxiety and bringing healthcare into the digital age.</p>
         </ScrollReveal>
       </section>
       <section className="mx-auto grid max-w-[1280px] gap-8 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-0">
