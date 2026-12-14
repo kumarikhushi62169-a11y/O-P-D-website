@@ -145,8 +145,8 @@ function DoctorsSearch() {
     <div className="min-h-[calc(100vh-70px)] bg-white">
       <section className="mx-auto max-w-none px-4 pb-8 pt-6 sm:px-6 lg:px-10 lg:pt-7">
         <h1 className="text-[23px] leading-[30px] font-bold text-slate-900">Search &amp; Filter</h1>
-        <form className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" onSubmit={(event) => event.preventDefault()}>
-          <label className="relative block self-center">
+        <form className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1fr)] lg:gap-5" onSubmit={(event) => event.preventDefault()}>
+          <label className="relative block min-w-0 self-center sm:col-span-2 lg:col-span-1">
             <span className="sr-only">Search doctors</span>
             <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
             <input
@@ -155,16 +155,17 @@ function DoctorsSearch() {
               aria-label="Search doctors"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              className="h-14 w-full rounded-2xl border border-slate-200 bg-white pl-12 pr-3 text-base text-slate-700 outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-100 lg:h-12 lg:pl-11 lg:text-base"
+              className="h-14 w-full min-w-0 rounded-2xl border border-slate-200 bg-white pl-12 pr-3 text-base text-slate-700 outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-100 lg:h-[78px] lg:pl-12 lg:text-[19px]"
               placeholder="Search doctors..."
             />
           </label>
+          <div className="grid min-w-0 grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2 md:grid-cols-3 lg:col-span-1 lg:grid-cols-1 lg:gap-4">
             <select
               name="specialty"
               aria-label="Filter by specialty"
               value={specialty}
               onChange={(event) => setSpecialty(event.target.value)}
-              className="h-14 w-full min-w-0 rounded-2xl border border-slate-200 bg-white px-4 text-base text-slate-700 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100 lg:h-12 lg:px-3"
+              className="h-14 w-full min-w-0 rounded-2xl border border-slate-200 bg-white px-4 text-base text-slate-700 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100 lg:h-[60px] lg:px-5 lg:text-[18px]"
             >
               <option value="">Specialty</option>
               {specialties.map((item) => <option key={item} value={item}>{item}</option>)}
@@ -174,7 +175,7 @@ function DoctorsSearch() {
               aria-label="Filter by availability"
               value={availability}
               onChange={(event) => setAvailability(event.target.value)}
-              className="h-14 w-full min-w-0 rounded-2xl border border-slate-200 bg-white px-4 text-base text-slate-700 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100 lg:h-12 lg:px-3"
+              className="h-14 w-full min-w-0 rounded-2xl border border-slate-200 bg-white px-4 text-base text-slate-700 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100 lg:h-[60px] lg:px-5 lg:text-[18px]"
             >
               <option value="">Availability</option>
               <option value="available">Available</option>
@@ -184,13 +185,14 @@ function DoctorsSearch() {
               aria-label="Filter by price range"
               value={priceRange}
               onChange={(event) => setPriceRange(event.target.value)}
-              className="h-14 w-full min-w-0 rounded-2xl border border-slate-200 bg-white px-4 text-base text-slate-700 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100 lg:h-12 lg:px-3"
+              className="h-14 w-full min-w-0 rounded-2xl border border-slate-200 bg-white px-4 text-base text-slate-700 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100 lg:h-[60px] lg:px-5 lg:text-[18px]"
             >
               <option value="">Price Range</option>
               <option value="under-500">Under ₹500</option>
               <option value="500-1000">₹500 – ₹1000</option>
               <option value="over-1000">₹1000+</option>
             </select>
+          </div>
         </form>
       </section>
 
