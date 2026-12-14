@@ -9,6 +9,7 @@
     "start": "node dist/server.js",
     "migrate:atlas": "node dist/scripts/migrateLocalToAtlas.js",
     "seed:catalog": "tsx src/scripts/seedExistingDoctors.ts",
+    "seed:added-doctors": "tsx src/scripts/seedExistingDoctors.ts --additions-only",
     "create:admin": "tsx src/scripts/createAdmin.ts"
   },
   "keywords": [],
