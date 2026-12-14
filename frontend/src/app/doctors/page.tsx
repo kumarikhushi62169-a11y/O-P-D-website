@@ -199,7 +199,7 @@ function DoctorsSearch() {
       <section className="w-full min-w-0 max-w-full overflow-x-clip bg-slate-50 px-4 py-5 sm:px-6 lg:px-10 lg:pt-8">
         <div className="mx-auto grid w-full grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
           {filteredDoctors.map((doctor, index) => (
-            <ScrollReveal key={doctor.id} className="h-full" delay={(index % 4) * 70}>
+            <ScrollReveal key={doctor.id} className="h-full min-h-[clamp(290px,calc(100svh-410px),400px)] sm:min-h-0" delay={(index % 4) * 70}>
             <article className="flex h-full flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/50 transition-all duration-300 hover:shadow-md hover:shadow-slate-300/30">
               <div className="flex flex-col items-center pb-1 pt-3 sm:pt-4">
                 <DoctorAvatar doctor={doctor} loadEagerly={index < 4} />
