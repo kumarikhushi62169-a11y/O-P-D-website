@@ -145,7 +145,7 @@ function DoctorsSearch() {
     <div className="min-h-[calc(100vh-70px)] bg-white">
       <section className="mx-auto max-w-none px-4 pb-8 pt-6 sm:px-6 lg:px-10 lg:pt-7">
         <h1 className="text-[23px] leading-[30px] font-bold text-slate-900">Search &amp; Filter</h1>
-        <form className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1fr)] lg:gap-5 2xl:grid-cols-4" onSubmit={(event) => event.preventDefault()}>
+        <form className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1fr)] lg:gap-5" onSubmit={(event) => event.preventDefault()}>
           <label className="relative block min-w-0 self-center sm:col-span-2 lg:col-span-1">
             <span className="sr-only">Search doctors</span>
             <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
@@ -155,11 +155,11 @@ function DoctorsSearch() {
               aria-label="Search doctors"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              className="h-14 w-full min-w-0 rounded-2xl border border-slate-200 bg-white pl-12 pr-3 text-base text-slate-700 outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-100 lg:h-[78px] lg:pl-12 lg:text-[19px] 2xl:h-[60px] 2xl:text-[18px]"
+              className="h-14 w-full min-w-0 rounded-2xl border border-slate-200 bg-white pl-12 pr-3 text-base text-slate-700 outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-100 lg:h-[78px] lg:pl-12 lg:text-[19px]"
               placeholder="Search doctors..."
             />
           </label>
-          <div className="grid min-w-0 grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2 md:grid-cols-3 lg:col-span-1 lg:grid-cols-1 lg:gap-4 2xl:col-span-3 2xl:grid-cols-3 2xl:gap-3">
+          <div className="grid min-w-0 grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2 md:grid-cols-3 lg:col-span-1 lg:grid-cols-1 lg:gap-4">
             <select
               name="specialty"
               aria-label="Filter by specialty"
