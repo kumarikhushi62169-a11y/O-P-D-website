@@ -27,4 +27,4 @@ services:
     healthCheckPath: /
     envVars:
       - key: NEXT_PUBLIC_API_BASE_URL
-        value: https://o-p-d-website-2.onrender.com
+        value: https://o-p-d-website-1.onrender.com
