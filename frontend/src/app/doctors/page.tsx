@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { CircleCheck, Clock3, MapPin, Search, X } from "lucide-react";
 import { apiRequest } from "@/lib/api";
@@ -74,6 +74,7 @@ function DoctorsSearch() {
   const searchParams = useSearchParams();
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const city = searchParams.get("city") ?? "";
+  const [doctors, setDoctors] = useState(allDoctors);
   const [specialty, setSpecialty] = useState("");
   const [availability, setAvailability] = useState("");
   const [priceRange, setPriceRange] = useState("");
@@ -81,6 +82,29 @@ function DoctorsSearch() {
   const [bookingResult, setBookingResult] = useState<BookingResult | null>(null);
   const [bookingError, setBookingError] = useState("");
   const [bookingSubmitting, setBookingSubmitting] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const refreshDoctors = async () => {
+      try {
+        const { data } = await apiRequest<Omit<Doctor, "initials">[]>("/api/doctors?limit=100");
+        if (!active) return;
+        setDoctors(data.map((doctor) => ({
+          ...doctor,
+          initials: doctor.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase(),
+        })).sort((left, right) => left.name.localeCompare(right.name)));
+      } catch {
+        // Keep the local doctor catalog visible when the live API is unavailable.
+      }
+    };
+
+    void refreshDoctors();
+    const intervalId = window.setInterval(() => void refreshDoctors(), 15000);
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+    };
+  }, []);
 
   async function submitBooking(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -126,10 +150,10 @@ function DoctorsSearch() {
   tomorrow.setDate(tomorrow.getDate() + 1);
   const tomorrowValue = dateValue(tomorrow);
 
-  const specialties = [...new Set(allDoctors.map((doctor) => doctor.specialty))]
+  const specialties = [...new Set(doctors.map((doctor) => doctor.specialty))]
     .sort((left, right) => left.localeCompare(right));
   const normalizedQuery = query.trim().toLocaleLowerCase();
-  const filteredDoctors = allDoctors.filter((doctor) => {
+  const filteredDoctors = doctors.filter((doctor) => {
     if (city && doctor.city.toLocaleLowerCase() !== city.toLocaleLowerCase()) return false;
     if (specialty && doctor.specialty !== specialty) return false;
     if (availability === "available" && !doctor.open) return false;

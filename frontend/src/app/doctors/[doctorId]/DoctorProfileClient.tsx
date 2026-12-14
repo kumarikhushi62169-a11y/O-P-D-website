@@ -62,8 +62,7 @@ function emptyQueue(): DoctorProfileData["queue"] {
   return { appointmentDate: currentIndiaDate(), status: "no-patients", servingToken: null, waitingCount: 0 };
 }
 
-function DoctorProfile() {
-  const { doctorId } = useParams<{ doctorId: string }>();
+function DoctorProfileContent({ doctorId }: { doctorId: string }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const initialRecord = doctorRecords.find((record) => record.id === doctorId);
@@ -83,7 +82,7 @@ function DoctorProfile() {
   const refreshDoctor = useCallback(async (): Promise<void> => {
     try {
       const { data } = await loadDoctor();
-      setDoctor((current) => current ? { ...current, queue: data.queue } : current);
+      setDoctor((current) => current ? { ...current, open: data.open, queue: data.queue } : current);
     } catch {
       // The local profile remains available when the live queue API is offline.
     }
@@ -91,18 +90,11 @@ function DoctorProfile() {
 
   useEffect(() => {
     let active = true;
-    const record = doctorRecords.find((item) => item.id === doctorId);
-    if (!record) {
-      setDoctor(null);
-      return () => { active = false; };
-    }
-
-    setDoctor({ ...record, queue: emptyQueue() });
     const updateDoctor = () => {
       loadDoctor()
         .then(({ data }) => {
           if (!active) return;
-          setDoctor((current) => current ? { ...current, queue: data.queue } : current);
+          setDoctor((current) => current ? { ...current, open: data.open, queue: data.queue } : current);
         })
         .catch(() => undefined);
     };
@@ -344,6 +336,11 @@ function DoctorProfile() {
       </div>
     </main>
   );
+}
+
+function DoctorProfile() {
+  const { doctorId } = useParams<{ doctorId: string }>();
+  return <DoctorProfileContent key={doctorId} doctorId={doctorId} />;
 }
 
 export default function DoctorProfilePage() {
