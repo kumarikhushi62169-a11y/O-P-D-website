@@ -28,7 +28,8 @@ html {
   overflow-x: clip;
 }
 
-body:has(.doctors-responsive-page) {
+body:has(.doctors-responsive-page),
+body:has(.home-responsive-page) {
   min-width: 0 !important;
 }
 

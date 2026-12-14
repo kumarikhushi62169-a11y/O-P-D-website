@@ -66,7 +66,7 @@ export default function Home() {
 
   return (
     <>
-      <section className="relative min-h-[640px] w-full min-w-0 bg-[radial-gradient(circle_at_center,#dfefff_0%,#f4f8ff_42%,#eef5ff_100%)] pb-10 lg:min-h-[620px]">
+      <section className="home-responsive-page relative min-h-[640px] w-full min-w-0 bg-[radial-gradient(circle_at_center,#dfefff_0%,#f4f8ff_42%,#eef5ff_100%)] pb-10 lg:min-h-[620px]">
         <div className="mx-auto w-full max-w-7xl min-w-0 px-4 text-center sm:px-6 lg:px-8">
           <ScrollReveal className="pt-7 sm:pt-16 lg:pt-[68px]">
             <h1 className="text-[clamp(1.8rem,6vw,4rem)] leading-[1.05] font-bold tracking-[-0.045em] text-slate-950">Find Your <span className="text-[#1f67f1]">Doctor</span></h1>
