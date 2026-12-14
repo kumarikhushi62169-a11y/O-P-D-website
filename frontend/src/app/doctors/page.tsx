@@ -220,7 +220,7 @@ function DoctorsSearch() {
         </form>
       </section>
 
-      <section className="w-full min-w-0 max-w-full overflow-x-clip bg-slate-50 px-4 py-5 sm:px-6 lg:px-10 lg:pt-8">
+      <section className="w-full min-w-0 max-w-full overflow-x-clip bg-slate-50 px-4 py-5 sm:px-6 lg:px-10 lg:pt-10">
         <div className="mx-auto grid w-full grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
           {filteredDoctors.map((doctor, index) => (
             <ScrollReveal key={doctor.id} className="h-full" delay={(index % 4) * 70}>
