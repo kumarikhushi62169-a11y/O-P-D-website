@@ -24,10 +24,9 @@ const testimonials = [
 
 const heroSlides = [
   { src: "/female-doctor-hospital.jpg", alt: "Female doctor in a hospital", imageClass: "object-cover object-top" },
-  { src: "/female-doctor-blue-white.jpg", alt: "Doctor in a clean blue and white setting", imageClass: "object-cover object-center" },
   { src: "/doctors-team-cc0.jpg", alt: "Three doctors discussing patient care", imageClass: "object-cover object-center" },
-  { src: "/about-clinic.png", alt: "MKite OPD Care clinic building", imageClass: "object-contain" },
-  { src: "/doctors-hero-reference.png", alt: "Stethoscope in a bright medical setting", imageClass: "object-contain" },
+  { src: "/about-clinic.png", alt: "MKite OPD Care clinic building", imageClass: "object-cover object-center" },
+  { src: "/doctors-hero-stethoscope.avif", alt: "Stethoscope on a light blue background", imageClass: "object-contain" },
 ] as const;
 
 type DoctorSuggestion = {
