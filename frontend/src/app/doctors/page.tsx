@@ -180,7 +180,7 @@ function DoctorsSearch() {
               Choose from our experienced doctors and book your OPD token instantly.
             </p>
           </div>
-          <div className="relative mx-auto aspect-[3/2] w-full max-w-[640px] overflow-hidden rounded-[28px] border-[6px] border-white bg-[#a8d2ed] shadow-[0_20px_50px_rgba(22,75,142,0.18)]">
+          <div className="relative mx-auto aspect-[3/2] w-full max-w-[640px] overflow-hidden bg-[#a8d2ed]">
             <Image
               src="/doctors-hero-stethoscope.avif"
               alt="Stethoscope on a light blue background"
