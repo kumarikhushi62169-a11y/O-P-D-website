@@ -167,7 +167,7 @@ function DoctorsSearch() {
       <section className="relative isolate overflow-hidden bg-[linear-gradient(115deg,#F5F9FF_0%,#EAF4FF_58%,#D9EAFF_100%)]">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           <Image
-            src="/female-doctor-hospital.jpg"
+            src="/doctors-hero-stethoscope.avif"
             alt=""
             fill
             unoptimized
