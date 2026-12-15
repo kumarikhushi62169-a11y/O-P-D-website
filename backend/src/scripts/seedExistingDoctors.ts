@@ -32,12 +32,21 @@ const existingDoctors: ExistingDoctor[] = [
   { name: "Kamini Khurana", specialty: "Gynecologist", clinicName: "Ram-Tej Hospital", timings: "11:00 - 19:00", fee: 600, open: false, verified: true, profileImageUrl: "https://api.mkite.co.in/api/admin/public/doctor-image/693d425b02aabee594e3f7d8" },
   { name: "Manvendra Singh Chauhan", specialty: "Pediatrician", clinicName: "Manvendra Singh Chauhan", timings: "11:00 - 14:00", fee: 400, open: false, verified: true, profileImageUrl: "https://api.mkite.co.in/api/admin/public/doctor-image/693d514b02aabee594e3fa59" },
   { name: "A Gupta", specialty: "Neuro Psychiatrist", clinicName: "Dr. R.S.S. Gupta Consultation Chamber", timings: "15:00 - 21:00", fee: 800, open: false, verified: true },
-  { id: "65f000000000000000000001", name: "Sachin Goyal", specialty: "Physician", clinicName: "Ramved Hospital", timings: "11:30 - 17:00", fee: 600, open: true, verified: true },
-  { id: "65f000000000000000000002", name: "Dr. J. P. RAO", specialty: "Sonologist", clinicName: "Raj Ultrasound & Diagnostic Center", timings: "10:30 - 17:30", fee: 1100, open: true, verified: true },
-  { id: "65f000000000000000000003", name: "Anil C Sarin", specialty: "Pediatrician", clinicName: "Geetika Child Care", timings: "10:00 - 18:00", fee: 700, open: true, verified: true },
-  { id: "65f000000000000000000004", name: "Rupali Khurana", specialty: "Infertility Specialist & Gynecologist", clinicName: "Ram-Tej Hospital", timings: "10:00 - 16:00", fee: 600, open: true, verified: true },
-  { id: "65f000000000000000000005", name: "AJAY SINGH", specialty: "Neurosurgery", clinicName: "Dr. Ajay Singh", timings: "11:30 - 16:00", fee: 600, open: true, verified: true },
-  { id: "65f000000000000000000006", name: "Reetesh Bansal", specialty: "General Physician", clinicName: "Sankalp Hospital", timings: "10:00 - 14:30", fee: 400, open: false, verified: true },
+  { id: "65f000000000000000000001", name: "Sachin Goyal", specialty: "Physician", clinicName: "Ramved Hospital", timings: "11:30 - 17:00", fee: 600, open: true, verified: true, profileImageUrl: "https://api.mkite.co.in/api/admin/public/doctor-image/693d62ed02aabee594e3fd07" },
+  { id: "65f000000000000000000002", name: "Dr. J. P. RAO", specialty: "Sonologist", clinicName: "Raj Ultrasound & Diagnostic Center", timings: "10:30 - 17:30", fee: 1100, open: true, verified: true, profileImageUrl: "https://api.mkite.co.in/api/admin/public/doctor-image/6a2c42b550d80e1e35c126b9" },
+  { id: "65f000000000000000000003", name: "Anil C Sarin", specialty: "Pediatrician", clinicName: "Geetika Child Care", timings: "10:00 - 18:00", fee: 700, open: true, verified: true, profileImageUrl: "https://api.mkite.co.in/api/admin/public/doctor-image/6a200921a98b9abed90b6131" },
+  { id: "65f000000000000000000004", name: "Rupali Khurana", specialty: "Infertility Specialist & Gynecologist", clinicName: "Ram-Tej Hospital", timings: "10:00 - 16:00", fee: 600, open: true, verified: true, profileImageUrl: "https://api.mkite.co.in/api/admin/public/doctor-image/6a318cb5561f94725e3db003" },
+  { id: "65f000000000000000000005", name: "AJAY SINGH", specialty: "Neurosurgery", clinicName: "Dr. Ajay Singh", timings: "11:30 - 16:00", fee: 600, open: true, verified: true, profileImageUrl: "https://api.mkite.co.in/api/admin/public/doctor-image/6a474759ef718a796fad1002" },
+  { id: "65f000000000000000000006", name: "Reetesh Bansal", specialty: "General Physician", clinicName: "Sankalp Hospital", timings: "10:00 - 14:30", fee: 400, open: false, verified: true, profileImageUrl: "https://api.mkite.co.in/api/admin/public/doctor-image/6a589675dc5deff5cb8223b7" },
+  { id: "693be80c02aabee594e3d615", name: "Kailash Vishwani", specialty: "Physician", clinicName: "Vishwani Hospital", timings: "11:00 - 16:00", fee: 800, open: true, verified: true, profileImageUrl: "https://api.mkite.co.in/api/admin/public/doctor-image/693d3a6002aabee594e3f670" },
+  { id: "6a06ea3e33beb4503d4728e5", name: "Neeraj Pathak", specialty: "Gynecologist", clinicName: "Mishra Hospital", timings: "11:00 - 15:00", fee: 300, open: true, verified: true, profileImageUrl: "https://api.mkite.co.in/api/admin/public/doctor-image/6a06ec5c33beb4503d476f6e" },
+  { id: "6a7e99b0bc095c543abf4078", name: "V.K.GUPTA", specialty: "Orthopaedic", clinicName: "V K GUPTA HOSPITAL", timings: "10:00 - 15:30", fee: 500, open: true, verified: true, profileImageUrl: "https://api.mkite.co.in/api/admin/public/doctor-image/6a7e9caabc095c543abfaac7" },
+  { id: "693bf02102aabee594e3d7cc", name: "Mudit Khurana", specialty: "Nephrologist", clinicName: "Ram-Tej Hospital", timings: "14:00 - 20:00", fee: 600, open: true, verified: true, profileImageUrl: "https://api.mkite.co.in/api/admin/public/doctor-image/6a9d23faea8d2c99f580f3c8" },
+  { id: "6aca2a1328a8fe893f0cf19d", name: "Anjali Vohra", specialty: "Gynecologist", clinicName: "Vohra Hospital", timings: "12:00 - 14:00", fee: 400, open: true, verified: true, profileImageUrl: "https://api.mkite.co.in/api/admin/public/doctor-image/6aca2eb228a8fe893f0d6816" },
+  { id: "6ace2577d7b87fb0635a3404", name: "Dr. Sanjay Dhawan", specialty: "Orthopaedic", clinicName: "Dhawan Orthocare", timings: "12:30 - 17:00", fee: 800, open: false, verified: true, profileImageUrl: "https://api.mkite.co.in/api/admin/public/doctor-image/6ace26fdd7b87fb0635a858c" },
+  { id: "6ae4b9bd5009a47ebf492be0", name: "Prakhar Mohniya", specialty: "Pediatrician", clinicName: "Mohniya Maternity Hospital", timings: "10:00 - 15:00", fee: 350, open: true, verified: true, profileImageUrl: "https://api.mkite.co.in/api/admin/public/doctor-image/6ae4bbfd5009a47ebf495688" },
+  { id: "6b06966fdbc57bc4931ec991", name: "Arun Gupta", specialty: "Orthopaedic", clinicName: "OJAS HOSPITAL", timings: "11:00 - 14:30", fee: 700, open: false, verified: true, profileImageUrl: "https://api.mkite.co.in/api/admin/public/doctor-image/6b069d0cdbc57bc493202c79" },
+  { id: "6b081292dbc57bc4933c5c0d", name: "G. K. KUSHWAH", specialty: "Pediatrician", clinicName: "Kushwah Child Care Clinic", timings: "11:00 - 15:00", fee: 200, open: false, verified: true, profileImageUrl: "https://api.mkite.co.in/api/admin/public/doctor-image/6b081464dbc57bc4933c8174" },
 ];
 
 async function seedExistingDoctors(): Promise<void> {
@@ -107,14 +116,6 @@ async function seedExistingDoctors(): Promise<void> {
       { name: doctor.name, userId: { $exists: false } },
       update,
       { upsert: true },
-    );
-  }
-
-  if (!additionsOnly) {
-    const retiredDoctors = ["Kailash Vishwani", "Neeraj Pathak"];
-    await Doctor.updateMany(
-      { name: { $in: retiredDoctors }, userId: { $exists: false }, listingStatus: "published" },
-      { $set: { listingStatus: "hidden" } },
     );
   }
 
