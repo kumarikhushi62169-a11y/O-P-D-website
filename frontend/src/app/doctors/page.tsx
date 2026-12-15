@@ -182,8 +182,8 @@ function DoctorsSearch() {
           </div>
           <div className="relative mx-auto aspect-[3/2] w-full max-w-[640px] overflow-hidden bg-[#a8d2ed]">
             <Image
-              src="/doctors-hero-stethoscope.avif"
-              alt="Stethoscope on a light blue background"
+              src="/doctors-team-cc0.jpg"
+              alt="Three doctors discussing patient care"
               fill
               unoptimized
               priority
