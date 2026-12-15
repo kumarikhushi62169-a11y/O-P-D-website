@@ -166,7 +166,7 @@ function DoctorsSearch() {
     <div className="doctors-responsive-page min-h-[calc(100vh-70px)] w-full min-w-0 max-w-full overflow-x-clip bg-background">
       <section className="overflow-hidden bg-[#EAF4FF]">
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 sm:px-6 sm:py-10 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12 lg:px-8 lg:py-12">
-          <div className="min-w-0">
+          <div className="min-w-0 md:pl-3 lg:pl-6">
             <p className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-sm font-semibold text-primary shadow-sm">
               <CircleCheck className="h-4 w-4" />
               Our Specialists
@@ -180,7 +180,7 @@ function DoctorsSearch() {
               Choose from our experienced doctors and book your OPD token instantly.
             </p>
           </div>
-          <div className="relative mx-auto aspect-[3/2] w-full max-w-[640px] overflow-hidden">
+          <div className="relative mx-auto aspect-[16/10] w-full max-w-[640px] overflow-hidden">
             <Image
               src="/female-doctor-hospital.jpg"
               alt="Female doctor in a hospital"
