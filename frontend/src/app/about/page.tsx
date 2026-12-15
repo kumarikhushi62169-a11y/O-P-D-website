@@ -42,8 +42,8 @@ export default function AboutPage() {
           </div>
         </ScrollReveal>
       </section>
-      <section className="mx-auto grid max-w-7xl items-center gap-7 px-4 py-8 sm:px-6 sm:py-10 md:grid-cols-2 md:gap-10 lg:px-8">
-        <ScrollReveal className="relative aspect-[2/1] overflow-hidden rounded-2xl border border-blue-100 shadow-[0_10px_28px_rgba(15,60,120,0.1)]">
+      <section className="mx-auto grid max-w-7xl items-stretch gap-7 px-4 py-8 sm:px-6 sm:py-10 md:grid-cols-2 md:gap-10 lg:px-8">
+        <ScrollReveal className="relative aspect-[3/2] overflow-hidden rounded-2xl border border-blue-100 shadow-[0_10px_28px_rgba(15,60,120,0.1)]">
           <Image
             src="/doctors-team-cc0.jpg"
             alt="Three doctors discussing patient care"
@@ -51,10 +51,10 @@ export default function AboutPage() {
             unoptimized
             priority
             sizes="(max-width: 768px) 100vw, 50vw"
-            className="bg-[#EAF4FF] object-contain"
+            className="object-cover"
           />
         </ScrollReveal>
-        <ScrollReveal delay={120}>
+        <ScrollReveal className="flex flex-col justify-center py-5 md:py-8" delay={120}>
           <h2 className="text-[28px] leading-tight font-bold text-navy sm:text-[32px]">Our Story</h2>
           <p className="mt-3 text-[15px] leading-[1.55] text-slate-700 sm:text-base">
             MKite is transforming the way patients and doctors interact. Patients can book digital OPD tokens, track queues in real time, and wait comfortably—making clinic visits more convenient and reducing crowded waiting rooms.
