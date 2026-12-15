@@ -40,6 +40,7 @@ export default function Home() {
   const router = useRouter();
   const [testimonial, setTestimonial] = useState(0);
   const [heroSlide, setHeroSlide] = useState(0);
+  const activeHeroSlide = heroSlide % heroSlides.length;
   const [city, setCity] = useState("Agra");
   const [query, setQuery] = useState("");
   const cities = [...new Set(doctorRecords.map((doctor) => doctor.city))].sort((left, right) => left.localeCompare(right));
@@ -129,18 +130,18 @@ export default function Home() {
             </div>
               <ScrollReveal className="relative mx-auto w-full max-w-[520px] lg:max-w-none" delay={160}>
                 <div role="region" aria-roledescription="carousel" aria-label="Healthcare images" className="w-full">
-                  <div className="relative aspect-[1.16/1] overflow-hidden rounded-[28px] border-[7px] border-white bg-[linear-gradient(145deg,#d9eaff,#f6fbff)] shadow-[0_24px_65px_rgba(22,75,142,0.20)]">
+                  <div className="relative aspect-[1.16/1] overflow-hidden rounded-[28px] border-[7px] border-white bg-[#a8d2ed] shadow-[0_24px_65px_rgba(22,75,142,0.20)]">
                     {heroSlides.map((slide, index) => (
                       <Image
                         key={slide.src}
                         src={slide.src}
-                        alt={index === heroSlide ? slide.alt : ""}
-                        aria-hidden={index !== heroSlide}
+                        alt={index === activeHeroSlide ? slide.alt : ""}
+                        aria-hidden={index !== activeHeroSlide}
                         fill
                         unoptimized
                         priority={index === 0}
                         sizes="(max-width: 1024px) 100vw, 48vw"
-                        className={`transition-opacity duration-700 ${slide.imageClass} ${index === heroSlide ? "opacity-100" : "opacity-0"}`}
+                        className={`transition-opacity duration-700 ${slide.imageClass} ${index === activeHeroSlide ? "opacity-100" : "opacity-0"}`}
                       />
                     ))}
                   </div>
@@ -159,9 +160,9 @@ export default function Home() {
                           key={slide.src}
                           type="button"
                           aria-label={`Show hero image ${index + 1}`}
-                          aria-pressed={index === heroSlide}
+                          aria-pressed={index === activeHeroSlide}
                           onClick={() => setHeroSlide(index)}
-                          className={`h-3 rounded-full transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${index === heroSlide ? "w-7 bg-primary" : "w-3 bg-slate-300 hover:bg-slate-400"}`}
+                          className={`h-3 rounded-full transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${index === activeHeroSlide ? "w-7 bg-primary" : "w-3 bg-slate-300 hover:bg-slate-400"}`}
                         />
                       ))}
                     </div>
