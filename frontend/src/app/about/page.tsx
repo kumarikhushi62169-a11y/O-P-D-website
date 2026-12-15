@@ -45,12 +45,13 @@ export default function AboutPage() {
       <section className="mx-auto grid max-w-7xl items-center gap-7 px-4 py-8 sm:px-6 sm:py-10 md:grid-cols-2 md:gap-10 lg:px-8">
         <ScrollReveal className="relative aspect-[2/1] overflow-hidden rounded-2xl border border-blue-100 shadow-[0_10px_28px_rgba(15,60,120,0.1)]">
           <Image
-            src="/about-doctors.png"
-            alt="Doctors working together to care for patients"
+            src="/doctors-team-cc0.jpg"
+            alt="Three doctors discussing patient care"
             fill
             unoptimized
+            priority
             sizes="(max-width: 768px) 100vw, 50vw"
-            className="object-cover"
+            className="bg-[#EAF4FF] object-contain"
           />
         </ScrollReveal>
         <ScrollReveal delay={120}>
