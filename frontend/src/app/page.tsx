@@ -95,8 +95,8 @@ export default function Home() {
               </ScrollReveal>
               <div className="relative mt-7 w-full min-w-0 sm:mt-9">
                 <ScrollReveal className="w-full min-w-0" delay={120}>
-                  <form onSubmit={submitDoctorSearch} className="grid min-h-[76px] w-full min-w-0 grid-cols-1 overflow-hidden rounded-2xl border border-blue-200 bg-[#EAF4FF] p-2 shadow-[0_16px_38px_rgba(23,87,172,0.13)] transition-colors focus-within:border-blue-300 sm:grid-cols-[minmax(120px,150px)_minmax(0,1fr)] md:grid-cols-[150px_minmax(0,1fr)_165px] md:p-0">
-                    <label className="flex min-h-[48px] min-w-0 items-center gap-2 rounded-t-xl border-b border-slate-100 bg-blue-50/80 px-3 sm:rounded-t-none sm:px-4 md:h-full md:rounded-l-2xl md:border-b-0 md:border-r">
+                  <form onSubmit={submitDoctorSearch} className="grid min-h-[76px] w-full min-w-0 grid-cols-1 overflow-hidden rounded-2xl border border-blue-100 bg-white p-2 shadow-[0_16px_38px_rgba(23,87,172,0.13)] transition-colors focus-within:border-blue-300 sm:grid-cols-[minmax(120px,150px)_minmax(0,1fr)] md:grid-cols-[150px_minmax(0,1fr)_165px] md:p-0">
+                    <label className="flex min-h-[48px] min-w-0 items-center gap-2 rounded-t-xl border-b border-slate-200 bg-[#F8FBFF] px-3 sm:rounded-t-none sm:border-b-0 sm:border-r sm:px-4 md:h-full md:rounded-l-2xl md:border-r">
                       <MapPin className="h-5 w-5 shrink-0 text-primary" />
                       <span className="sr-only">Select city</span>
                       <select name="city" aria-label="Select city" value={city} onChange={(event) => setCity(event.target.value)} className="w-full min-w-0 appearance-auto bg-transparent text-sm font-bold text-[#17447f] outline-none sm:text-base">
@@ -105,12 +105,12 @@ export default function Home() {
                         {cities.filter((item) => item !== "Agra").map((item) => <option key={item} value={item}>{item}</option>)}
                       </select>
                     </label>
-                    <label className="relative z-20 flex min-h-[56px] min-w-0 items-center gap-3 px-3 sm:px-4">
+                    <label className="relative z-20 flex min-h-[56px] min-w-0 items-center gap-3 border-b border-slate-200 bg-white px-3 sm:border-b-0 sm:px-4 md:border-r">
                       <Search className="h-5 w-5 shrink-0 text-[#8ba4c4]" />
                       <span className="sr-only">Search doctors</span>
                       <input name="q" value={query} onChange={(event) => updateSearchQuery(event.target.value)} aria-label="Search doctors" autoComplete="off" className="w-full min-w-0 text-sm text-slate-700 outline-none placeholder:text-slate-400 sm:text-base" placeholder="Doctor, clinic, or specialty..." />
                     </label>
-                    <button className="flex min-h-[46px] min-w-0 items-center justify-center gap-2 rounded-xl bg-primary px-3 text-xs font-bold text-white transition-colors hover:bg-blue-700 focus-visible:bg-blue-700 sm:text-sm md:h-full md:rounded-l-none md:rounded-r-2xl" type="submit">Search Doctor <ArrowRight className="h-4 w-4 shrink-0" /></button>
+                    <button className="flex min-h-[46px] min-w-0 items-center justify-center gap-2 rounded-xl bg-primary px-3 text-xs font-bold text-white transition-colors hover:bg-blue-700 focus-visible:bg-blue-700 sm:col-span-2 sm:text-sm md:col-span-1 md:h-full md:rounded-l-none md:rounded-r-2xl" type="submit">Search Doctor <ArrowRight className="h-4 w-4 shrink-0" /></button>
                   </form>
                 </ScrollReveal>
                 {suggestions.length > 0 && (
@@ -178,16 +178,16 @@ export default function Home() {
                 </div>
               </ScrollReveal>
             </div>
-            <ScrollReveal className="relative z-10 mx-auto mt-9 grid w-full min-w-0 max-w-[1024px] grid-cols-1 overflow-hidden rounded-2xl border border-blue-200 bg-[#E4F0FF] shadow-[0_14px_35px_rgba(15,60,120,0.10)] sm:mt-12 md:grid-cols-3">
+            <ScrollReveal className="relative z-10 mx-auto mt-9 grid w-full min-w-0 max-w-[1024px] grid-cols-1 overflow-hidden rounded-2xl border border-blue-100 bg-[#F8FBFF] shadow-[0_14px_35px_rgba(15,60,120,0.10)] sm:mt-12 md:grid-cols-3">
               {[
                 [UsersRound, "Trusted by", "97,000+", "Happy Patients", "bg-[#DDF5F3]", "text-teal"],
                 [Clock3, "Time Saved", "45+ Min", "Per Visit", "bg-[#dce7ff]", "text-primary"],
                 [ShieldCheck, "Security", "100%", "Secure Payments", "bg-[#dfe9ff]", "text-primary"],
               ].map(([Icon, kicker, value, label, iconBg, iconColor]) => (
-                <div key={String(label)} className={`group/stat relative z-0 flex min-w-0 items-center justify-center gap-3 border-b border-slate-100 px-3 py-5 transition-transform duration-300 ease-out hover:z-10 hover:scale-[1.02] last:border-b-0 md:border-b-0 md:px-2 md:py-6 lg:gap-4 lg:px-6 ${String(label) === "Per Visit" ? "md:translate-y-[3px]" : ""}`}>
+                <div key={String(label)} className={`group/stat relative z-0 flex min-w-0 items-center justify-center gap-3 border-b border-blue-100 px-3 py-5 transition-transform duration-300 ease-out hover:z-10 hover:scale-[1.02] last:border-b-0 md:border-b-0 md:px-2 md:py-6 lg:gap-4 lg:px-6 ${String(label) === "Per Visit" ? "md:translate-y-[3px]" : ""}`}>
                   <span className={`relative grid h-12 w-12 shrink-0 place-items-center rounded-2xl md:h-14 md:w-14 lg:h-16 lg:w-16 ${String(iconBg)}`}><Icon className={`h-6 w-6 lg:h-8 lg:w-8 ${String(iconColor)} stroke-[2.5]`} />{String(label) === "Per Visit" && <Zap aria-hidden="true" className="absolute -right-0.5 top-0.5 h-3.5 w-3.5 fill-amber-400 text-amber-500" />}</span>
                   <div className="min-w-0 text-left"><p className="text-[11px] font-bold tracking-[0.08em] text-slate-500 sm:text-xs">{String(kicker)}</p><p className={`mt-1 text-2xl leading-none font-bold lg:text-[31px] ${String(kicker) === "Trusted by" ? "text-teal" : "text-primary"}`}>{String(value)}</p><p className="mt-2 text-xs text-slate-600">{String(label)}</p></div>
-                  {String(label) !== "Secure Payments" && <span aria-hidden="true" className="absolute bottom-1/2 right-0 hidden h-20 w-px translate-y-1/2 bg-slate-200 md:block" />}
+                  {String(label) !== "Secure Payments" && <span aria-hidden="true" className="absolute bottom-1/2 right-0 hidden h-20 w-px translate-y-1/2 bg-blue-100 md:block" />}
                 </div>
               ))}
             </ScrollReveal>

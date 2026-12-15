@@ -164,41 +164,33 @@ function DoctorsSearch() {
 
   return (
     <div className="doctors-responsive-page min-h-[calc(100vh-70px)] w-full min-w-0 max-w-full overflow-x-clip bg-background">
-      <section className="relative isolate overflow-hidden bg-[linear-gradient(115deg,#F5F9FF_0%,#EAF4FF_58%,#D9EAFF_100%)]">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-          <Image
-            src="/female-doctor-hospital.jpg"
-            alt=""
-            fill
-            unoptimized
-            priority
-            sizes="100vw"
-            className="object-cover object-[center_55%]"
-          />
-        </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 sm:hidden"
-          style={{ background: "linear-gradient(90deg, #F5F9FF 0%, rgba(245,249,255,0.98) 44%, rgba(245,249,255,0.78) 70%, rgba(245,249,255,0.5) 100%)" }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 hidden sm:block"
-          style={{ background: "linear-gradient(90deg, #F5F9FF 0%, #F5F9FF 14%, rgba(245,249,255,0.88) 23%, rgba(245,249,255,0.48) 32%, rgba(245,249,255,0.12) 41%, transparent 50%)" }}
-        />
-        <div className="relative mx-auto max-w-7xl px-4 pt-6 pb-16 sm:px-6 sm:pt-7 sm:pb-[4.5rem] lg:px-8 lg:pt-8 lg:pb-20">
-          <p className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-sm font-semibold text-primary shadow-sm">
-            <CircleCheck className="h-4 w-4" />
-            Our Specialists
-          </p>
-          <h1 className="mt-3 max-w-2xl text-[clamp(2rem,3.3vw,2.75rem)] leading-[1.04] font-extrabold tracking-[-0.035em] text-navy">
-            Find the right
-            <br />
-            <span className="text-primary">specialist</span>
-          </h1>
-          <p className="mt-2 max-w-[390px] text-base leading-relaxed text-slate-600 sm:text-lg">
-            Choose from our experienced doctors and book your OPD token instantly.
-          </p>
+      <section className="overflow-hidden bg-[linear-gradient(115deg,#F5F9FF_0%,#EAF4FF_58%,#D9EAFF_100%)]">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 sm:px-6 sm:py-10 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12 lg:px-8 lg:py-12">
+          <div className="min-w-0">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-sm font-semibold text-primary shadow-sm">
+              <CircleCheck className="h-4 w-4" />
+              Our Specialists
+            </p>
+            <h1 className="mt-4 max-w-xl text-[clamp(2.25rem,3.8vw,3.25rem)] leading-[1.04] font-extrabold tracking-[-0.035em] text-navy">
+              Find the right
+              <br />
+              <span className="text-primary">specialist</span>
+            </h1>
+            <p className="mt-4 max-w-[430px] text-base leading-relaxed text-slate-600 sm:text-lg">
+              Choose from our experienced doctors and book your OPD token instantly.
+            </p>
+          </div>
+          <div className="relative mx-auto aspect-[3/2] w-full max-w-[640px] overflow-hidden rounded-[28px] border-[6px] border-white bg-[#a8d2ed] shadow-[0_20px_50px_rgba(22,75,142,0.18)]">
+            <Image
+              src="/doctors-hero-stethoscope.avif"
+              alt="Stethoscope on a light blue background"
+              fill
+              unoptimized
+              priority
+              sizes="(max-width: 768px) 100vw, 55vw"
+              className="object-contain"
+            />
+          </div>
         </div>
       </section>
 
