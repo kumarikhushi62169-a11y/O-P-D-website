@@ -1,15 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --primary: #155eef;
+  --background: #F5F9FF;
+  --foreground: #0B2F63;
+  --primary: #0866D5;
+  --navy: #0B2F63;
+  --light-blue: #EAF4FF;
+  --teal: #16A6A1;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
+  --color-navy: var(--navy);
+  --color-light-blue: var(--light-blue);
+  --color-teal: var(--teal);
   --font-sans: var(--font-inter);
 }
 
@@ -35,6 +41,24 @@ body:has(.home-responsive-page) {
 
 * {
   box-sizing: border-box;
+}
+
+::selection {
+  background: #D7E8FF;
+  color: var(--navy);
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(a, button):focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
 }
 
 .scroll-reveal {
@@ -65,11 +89,21 @@ body:has(.home-responsive-page) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .scroll-reveal,
   .scroll-reveal.scroll-reveal-ready:not(.is-visible) {
     opacity: 1;
     transform: none;
     transition: none;
     will-change: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }

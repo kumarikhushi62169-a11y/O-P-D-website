@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
-import { CircleCheck, Clock3, MapPin, Search, X } from "lucide-react";
+import { ArrowRight, CircleCheck, Clock3, MapPin, Search, X } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import doctorRecords from "@/data/doctors.json";
 import { ScrollReveal } from "@/components/ScrollReveal";
@@ -42,8 +42,8 @@ function DoctorAvatar({ doctor, loadEagerly = false }: { doctor: Doctor; loadEag
   const [imageFailed, setImageFailed] = useState(false);
 
   return (
-    <div className="relative h-16 w-16 shrink-0 sm:h-24 sm:w-24">
-      <div className="h-full w-full overflow-hidden rounded-full bg-gradient-to-br from-slate-100 to-slate-200 shadow ring-2 ring-white">
+    <div className="relative h-[88px] w-[80px] shrink-0 sm:h-[108px] sm:w-24">
+      <div className="h-full w-full overflow-hidden rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 shadow-sm ring-1 ring-blue-100">
         {doctor.profileImageUrl && !imageFailed ? (
           <Image
             src={doctor.profileImageUrl}
@@ -61,11 +61,6 @@ function DoctorAvatar({ doctor, loadEagerly = false }: { doctor: Doctor; loadEag
           </span>
         )}
       </div>
-      {doctor.verified && (
-        <span className="absolute left-1/2 top-0 z-20 flex -translate-y-1/2 items-center gap-0.5 whitespace-nowrap rounded-full border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[8px] font-medium text-slate-600 sm:px-2 sm:text-[9px]">
-          <CircleCheck className="h-3 w-3 shrink-0 text-emerald-500" /> Verified
-        </span>
-      )}
     </div>
   );
 }
@@ -73,7 +68,7 @@ function DoctorAvatar({ doctor, loadEagerly = false }: { doctor: Doctor; loadEag
 function DoctorsSearch() {
   const searchParams = useSearchParams();
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
-  const city = searchParams.get("city") ?? "";
+  const [city, setCity] = useState(searchParams.get("city") ?? "");
   const [doctors, setDoctors] = useState(allDoctors);
   const [specialty, setSpecialty] = useState("");
   const [availability, setAvailability] = useState("");
@@ -152,6 +147,8 @@ function DoctorsSearch() {
 
   const specialties = [...new Set(doctors.map((doctor) => doctor.specialty))]
     .sort((left, right) => left.localeCompare(right));
+  const cities = [...new Set(doctors.map((doctor) => doctor.city))]
+    .sort((left, right) => left.localeCompare(right));
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const filteredDoctors = doctors.filter((doctor) => {
     if (city && doctor.city.toLocaleLowerCase() !== city.toLocaleLowerCase()) return false;
@@ -166,95 +163,177 @@ function DoctorsSearch() {
   });
 
   return (
-    <div className="doctors-responsive-page min-h-[calc(100vh-70px)] w-full min-w-0 max-w-full overflow-x-clip bg-white">
-      <section className="mx-auto w-full min-w-0 max-w-full px-4 pb-5 pt-4 sm:px-6 lg:px-10 lg:pt-5">
-        <h1 className="text-[23px] leading-[30px] font-bold text-slate-900">Search &amp; Filter</h1>
-        <form className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-3" onSubmit={(event) => event.preventDefault()}>
-          <label className="relative block min-w-0 self-center sm:col-span-2 lg:col-span-1">
+    <div className="doctors-responsive-page min-h-[calc(100vh-70px)] w-full min-w-0 max-w-full overflow-x-clip bg-background">
+      <section className="relative isolate overflow-hidden bg-[linear-gradient(115deg,#F5F9FF_0%,#EAF4FF_58%,#D9EAFF_100%)]">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden sm:block">
+          <Image
+            src="/doctors-hero-reference.png"
+            alt=""
+            fill
+            unoptimized
+            priority
+            sizes="100vw"
+            className="object-cover object-center"
+          />
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden sm:block"
+          style={{ background: "linear-gradient(90deg, #F5F9FF 0%, #F5F9FF 14%, rgba(245,249,255,0.88) 23%, rgba(245,249,255,0.48) 32%, rgba(245,249,255,0.12) 41%, transparent 50%)" }}
+        />
+        <div className="relative mx-auto max-w-7xl px-4 pt-6 pb-16 sm:px-6 sm:pt-7 sm:pb-[4.5rem] lg:px-8 lg:pt-8 lg:pb-20">
+          <p className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-sm font-semibold text-primary shadow-sm">
+            <CircleCheck className="h-4 w-4" />
+            Our Specialists
+          </p>
+          <h1 className="mt-3 max-w-2xl text-[clamp(2rem,3.3vw,2.75rem)] leading-[1.04] font-extrabold tracking-[-0.035em] text-navy">
+            Find the right
+            <br />
+            <span className="text-primary">specialist</span>
+          </h1>
+          <p className="mt-2 max-w-[390px] text-base leading-relaxed text-slate-600 sm:text-lg">
+            Choose from our experienced doctors and book your OPD token instantly.
+          </p>
+          <div aria-hidden="true" className="relative mt-5 aspect-[16/5] min-h-24 overflow-hidden rounded-xl shadow-sm sm:hidden">
+            <Image
+              src="/doctors-hero-reference.png"
+              alt=""
+              fill
+              unoptimized
+              priority
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <form className="mt-8 grid gap-2.5 rounded-2xl border border-blue-100 bg-white p-3 shadow-[0_12px_30px_rgba(15,60,120,0.1)] sm:grid-cols-[minmax(0,1fr)_170px_auto] sm:gap-3 sm:p-4" onSubmit={(event) => event.preventDefault()}>
+          <label className="relative block min-w-0">
             <span className="sr-only">Search doctors</span>
-            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+            <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               name="q"
               type="search"
               aria-label="Search doctors"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              className="h-14 w-full min-w-0 rounded-2xl border border-slate-200 bg-white pl-12 pr-3 text-base text-slate-700 outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-100 lg:h-[78px] lg:pl-12 lg:text-[19px]"
-              placeholder="Search doctors..."
+              className="h-12 w-full min-w-0 rounded-lg border border-slate-200 bg-white pl-10 pr-3 text-base text-slate-700 outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-100"
+              placeholder="Search doctor, specialty or clinic..."
             />
           </label>
-          <div className="grid min-w-0 grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2 md:grid-cols-3 lg:col-span-1 lg:grid-cols-1 lg:gap-3">
+          <label className="min-w-0">
+            <span className="sr-only">Select city</span>
             <select
-              name="specialty"
-              aria-label="Filter by specialty"
-              value={specialty}
-              onChange={(event) => setSpecialty(event.target.value)}
-              className="h-14 w-full min-w-0 rounded-2xl border border-slate-200 bg-white px-4 text-base text-slate-700 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100 lg:h-[60px] lg:px-5 lg:text-[18px]"
+              name="city"
+              aria-label="Select city"
+              value={city}
+              onChange={(event) => setCity(event.target.value)}
+              className="h-12 w-full rounded-lg border border-slate-200 bg-white px-3 text-base text-slate-700 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100"
             >
-              <option value="">Specialty</option>
-              {specialties.map((item) => <option key={item} value={item}>{item}</option>)}
+              <option value="">All cities</option>
+              {cities.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
-            <select
-              name="availability"
-              aria-label="Filter by availability"
-              value={availability}
-              onChange={(event) => setAvailability(event.target.value)}
-              className="h-14 w-full min-w-0 rounded-2xl border border-slate-200 bg-white px-4 text-base text-slate-700 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100 lg:h-[60px] lg:px-5 lg:text-[18px]"
-            >
-              <option value="">Availability</option>
-              <option value="available">Available</option>
-            </select>
-            <select
-              name="price"
-              aria-label="Filter by price range"
-              value={priceRange}
-              onChange={(event) => setPriceRange(event.target.value)}
-              className="h-14 w-full min-w-0 rounded-2xl border border-slate-200 bg-white px-4 text-base text-slate-700 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100 lg:h-[60px] lg:px-5 lg:text-[18px]"
-            >
-              <option value="">Price Range</option>
-              <option value="under-500">Under ₹500</option>
-              <option value="500-1000">₹500 – ₹1000</option>
-              <option value="over-1000">₹1000+</option>
-            </select>
-          </div>
+          </label>
+          <button type="submit" className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-base font-semibold text-white transition hover:bg-[#0757B7] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+            Search <Search className="h-4 w-4" />
+          </button>
         </form>
       </section>
 
-      <section className="w-full min-w-0 max-w-full overflow-x-clip bg-slate-50 px-4 py-5 sm:px-6 lg:px-10 lg:pt-10">
-        <div className="mx-auto grid w-full grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
+      <section className="mx-auto grid w-full max-w-7xl grid-cols-1 items-start gap-5 px-4 pb-12 pt-6 sm:px-6 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-6 lg:px-8 lg:pt-8">
+        <aside className="h-fit rounded-2xl border border-blue-100 bg-white p-4 shadow-[0_8px_24px_rgba(15,60,120,0.05)] sm:p-5">
+          <h2 className="text-lg font-bold text-navy">Filter Doctors</h2>
+          <fieldset className="mt-4 border-t border-slate-100 pt-4">
+            <legend className="text-[17px] font-semibold text-slate-800">Specialization</legend>
+            <div className="mt-2 space-y-2">
+              {specialties.map((item) => (
+                <label key={item} className="flex cursor-pointer items-start gap-2 text-[15px] leading-5 text-slate-600">
+                  <input
+                    type="checkbox"
+                    checked={specialty === item}
+                    onChange={(event) => setSpecialty(event.target.checked ? item : "")}
+                    className="mt-1 h-4 w-4 shrink-0 accent-[#0866D5]"
+                  />
+                  <span>{item}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="mt-4 border-t border-slate-100 pt-4">
+            <legend className="text-[17px] font-semibold text-slate-800">Availability</legend>
+            <label className="mt-2 flex cursor-pointer items-center gap-2 text-[15px] text-slate-600">
+              <input
+                type="checkbox"
+                checked={availability === "available"}
+                onChange={(event) => setAvailability(event.target.checked ? "available" : "")}
+                className="h-4 w-4 accent-[#0866D5]"
+              />
+              Available today
+            </label>
+          </fieldset>
+          <fieldset className="mt-4 border-t border-slate-100 pt-4">
+            <legend className="text-[17px] font-semibold text-slate-800">Consultation Fee</legend>
+            <div className="mt-2 space-y-2">
+              {[
+                ["under-500", "Under ₹500"],
+                ["500-1000", "₹500 – ₹1000"],
+                ["over-1000", "₹1000+"],
+              ].map(([value, label]) => (
+                <label key={value} className="flex cursor-pointer items-center gap-2 text-[15px] text-slate-600">
+                  <input
+                    type="checkbox"
+                    checked={priceRange === value}
+                    onChange={(event) => setPriceRange(event.target.checked ? value : "")}
+                    className="h-4 w-4 accent-[#0866D5]"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </aside>
+
+        <div className="min-w-0">
+          <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
           {filteredDoctors.map((doctor, index) => (
             <ScrollReveal key={doctor.id} className="h-full" delay={(index % 4) * 70}>
-            <article className="flex h-full flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/50 transition-all duration-300 hover:shadow-md hover:shadow-slate-300/30">
-              <div className="flex flex-col items-center pb-1 pt-3 sm:pt-4">
-                <DoctorAvatar doctor={doctor} loadEagerly={index < 4} />
-                <h2 className="mt-1.5 max-w-full truncate px-1 text-center text-sm font-bold leading-tight tracking-tight text-slate-900 sm:mt-2 sm:text-base">{doctor.name}</h2>
-                <span className={`mt-1 inline-flex max-w-[90%] truncate rounded-full px-2 py-0.5 text-[10px] font-medium sm:text-[11px] ${
-                  doctor.specialty === "General Physician"
-                    ? "bg-emerald-100 text-emerald-800"
-                    : doctor.specialty === "Pulmonologist" || doctor.specialty === "Physician" || doctor.specialty === "Neuro Psychiatrist"
-                      ? "bg-rose-100 text-rose-800"
-                      : "bg-violet-100 text-violet-800"
-                }`}>{doctor.specialty}</span>
-              </div>
-              <div className="min-w-0 flex-1 space-y-1.5 px-2.5 pb-2.5 sm:space-y-2 sm:px-3 sm:pb-3">
-                <p className="flex min-w-0 items-center gap-1.5 text-[11px] text-slate-600 sm:text-xs">
-                  <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                  <span className="truncate">{doctor.clinic}</span>
-                </p>
-                <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
-                  <span className="flex min-w-0 items-center gap-1.5 truncate text-[11px] text-slate-600 sm:text-xs">
-                    <Clock3 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                    Timings: {doctor.timings}
-                  </span>
-                  <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-semibold sm:px-2 sm:text-[10px] ${
-                    doctor.open ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-slate-200 bg-slate-50 text-slate-600"
-                  }`}>
-                    <span className={`h-1.5 w-1.5 rounded-full ${doctor.open ? "bg-emerald-500" : "bg-slate-400"}`} />
-                    {doctor.open ? "Open" : "Closed"}
-                  </span>
+              <article className="flex h-full min-h-[236px] min-w-0 flex-col rounded-2xl border border-blue-100 bg-white p-3 shadow-[0_8px_24px_rgba(15,60,120,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_14px_30px_rgba(15,60,120,0.1)] sm:p-4">
+                <div className="flex min-w-0 flex-1 items-start gap-3">
+                  <DoctorAvatar doctor={doctor} loadEagerly={index < 6} />
+                  <div className="min-w-0 flex-1">
+                    <h3 className="flex min-w-0 items-center gap-1 truncate text-[17px] font-bold leading-tight text-navy">
+                      <span className="truncate">{doctor.name}</span>
+                      {doctor.verified && <CircleCheck aria-label="Verified doctor" className="h-4 w-4 shrink-0 text-emerald-500" />}
+                    </h3>
+                    <p className="mt-1 truncate text-sm font-medium text-slate-600 sm:text-base">{doctor.specialty}</p>
+                    <p className="mt-2 text-sm font-semibold text-slate-800">
+                      {doctor.fee === null ? "Fee not listed" : `₹${doctor.fee} Consultation`}
+                    </p>
+                    <p className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${
+                      doctor.open ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"
+                    }`}>
+                      {doctor.open ? "Available Today" : "Currently Closed"}
+                    </p>
+                    <p className="mt-2 flex min-w-0 items-center gap-1 text-xs leading-5 text-slate-600">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                      <span className="truncate">{doctor.clinic}</span>
+                    </p>
+                    <p className="mt-1 flex items-center gap-1 text-xs leading-5 text-slate-600">
+                      <Clock3 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                      {doctor.timings}
+                    </p>
+                  </div>
                 </div>
-                <p className="text-[11px] font-semibold text-slate-800 sm:text-xs">{doctor.fee === null ? "Consultation fee not listed" : `₹${doctor.fee} Consultation Fee`}</p>
-                <div className="flex flex-col gap-1.5 pt-1.5">
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  <Link
+                    href={`/doctors/${doctor.id}`}
+                    className="inline-flex min-h-11 items-center justify-center rounded-lg border border-blue-200 bg-white px-2 text-sm font-semibold text-primary transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-300"
+                    aria-label={`View profile for ${doctor.name}`}
+                  >
+                    View Profile
+                  </Link>
                   <button
                     type="button"
                     onClick={() => {
@@ -262,27 +341,18 @@ function DoctorsSearch() {
                       setBookingResult(null);
                       setBookingError("");
                     }}
-                    className="min-h-[44px] rounded-lg bg-[#2864e8] px-3 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 active:bg-blue-800 sm:min-h-0 sm:py-2"
+                    className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg bg-primary px-2 text-sm font-semibold text-white transition hover:bg-[#0757B7] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                   >
-                    Get Token
+                    Book Token <ArrowRight className="h-4 w-4" />
                   </button>
-                  <Link href={`/doctors/${doctor.id}`} className={`flex min-h-[44px] items-center justify-center gap-2 rounded-lg border px-3 py-3 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 sm:min-h-0 sm:py-2 ${
-                    doctor.open
-                      ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 focus:ring-emerald-300"
-                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus:ring-slate-300"
-                  }`} aria-label={`View OPD status for ${doctor.name}`}>
-                    <span className={`h-2 w-2 rounded-full ${doctor.open ? "bg-emerald-500" : "bg-slate-400"}`} />
-                    {doctor.open && <span className="rounded border border-emerald-200 bg-emerald-100 px-1.5 py-0.5 text-[10px] text-emerald-700">LIVE</span>}
-                    OPD Status
-                  </Link>
                 </div>
-              </div>
-            </article>
+              </article>
             </ScrollReveal>
           ))}
           {filteredDoctors.length === 0 && (
             <p className="col-span-full rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">No doctors match these filters.</p>
           )}
+          </div>
         </div>
       </section>
 

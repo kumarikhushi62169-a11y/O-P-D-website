@@ -3,12 +3,12 @@ import { brand } from "@/config/brand";
 
 export function Footer() {
   return (
-    <footer className="mt-auto bg-slate-900 text-slate-300">
+    <footer className="mt-auto bg-navy text-blue-100">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
         <div>
           <div className="mb-3 flex items-center gap-2 text-xl font-bold text-white">
-            <span className="text-2xl italic text-[#12a9ba]">M</span>
-            {brand.name}
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/10 text-[#7db8ff]"><ShieldCheck className="h-5 w-5" /></span>
+            <span>{brand.name}</span>
           </div>
           <p className="text-xs font-semibold text-white">OPD Management System</p>
           <p className="mt-3 text-sm leading-6">Streamlining healthcare appointment management for doctors and patients.</p>
@@ -36,7 +36,7 @@ export function Footer() {
           <p className="mt-3 text-sm">Website: <a href="https://mkite.in" className="hover:text-white">mkite.in</a></p>
         </div>
       </div>
-      <div className="border-t border-slate-800 px-4 py-4 text-center text-xs text-slate-400">
+      <div className="border-t border-white/15 px-4 py-4 text-center text-xs text-blue-200/80">
         © {new Date().getFullYear()} Mkite. All rights reserved. Working under Indian IT Act 2000, Indian Contract Act 1872, Consumer Protection Act 1986, Intellectual Property Rights Act 1957.
       </div>
     </footer>
