@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, CheckCircle2, ClipboardCheck, Clock3, Eye, MapPin, Search, ShieldCheck, Star, UsersRound, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import doctorRecords from "@/data/doctors.json";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { matchesWordPrefix } from "@/lib/search";
@@ -22,6 +22,14 @@ const testimonials = [
   },
 ];
 
+const heroSlides = [
+  { src: "/female-doctor-hospital.jpg", alt: "Female doctor in a hospital", imageClass: "object-cover object-top" },
+  { src: "/female-doctor-blue-white.jpg", alt: "Doctor in a clean blue and white setting", imageClass: "object-cover object-center" },
+  { src: "/about-doctors.png", alt: "Doctors working together in a clinic", imageClass: "object-contain" },
+  { src: "/about-clinic.png", alt: "MKite OPD Care clinic building", imageClass: "object-contain" },
+  { src: "/doctors-hero-reference.png", alt: "Stethoscope in a bright medical setting", imageClass: "object-contain" },
+] as const;
+
 type DoctorSuggestion = {
   id: string;
   name: string;
@@ -32,6 +40,7 @@ type DoctorSuggestion = {
 export default function Home() {
   const router = useRouter();
   const [testimonial, setTestimonial] = useState(0);
+  const [heroSlide, setHeroSlide] = useState(0);
   const [city, setCity] = useState("Agra");
   const [query, setQuery] = useState("");
   const cities = [...new Set(doctorRecords.map((doctor) => doctor.city))].sort((left, right) => left.localeCompare(right));
@@ -42,6 +51,14 @@ export default function Home() {
       .some((value) => matchesWordPrefix(value, searchTerm)))
     .slice(0, 6)
     .map(({ id, name, specialty, clinic }) => ({ id, name, specialty, clinic }));
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const intervalId = window.setInterval(() => {
+      setHeroSlide((current) => (current + 1) % heroSlides.length);
+    }, 5000);
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   function submitDoctorSearch(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -74,7 +91,7 @@ export default function Home() {
               <ScrollReveal>
                 <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-[#E2F5F3] px-4 py-2 text-xs font-bold text-[#147A75] sm:text-sm"><CheckCircle2 className="h-4 w-4" />Your Health, Our Priority</p>
                 <h1 className="max-w-2xl text-[clamp(2rem,4.2vw,3.8rem)] leading-[1.02] font-extrabold tracking-[-0.045em] text-navy">Find Your Doctor.<br /><span className="text-primary">Skip the Waiting.</span></h1>
-                <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:mt-6 sm:text-lg">Book your OPD appointment, get virtual token and track your queue in real-time.</p>
+                <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:mt-6 sm:text-lg">Book virtual tokens instantly. Skip the waiting room and track your position in real-time.</p>
               </ScrollReveal>
               <div className="relative mt-7 w-full min-w-0 sm:mt-9">
                 <ScrollReveal className="w-full min-w-0" delay={120}>
@@ -112,8 +129,52 @@ export default function Home() {
               <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-slate-600"><span className="text-primary">Instant booking</span><span className="text-slate-300">•</span><span className="text-primary">Live tracking</span></p>
             </div>
               <ScrollReveal className="relative mx-auto w-full max-w-[520px] lg:max-w-none" delay={160}>
-                <div className="relative aspect-[1.16/1] overflow-hidden rounded-[28px] border-[7px] border-white bg-[linear-gradient(145deg,#d9eaff,#f6fbff)] shadow-[0_24px_65px_rgba(22,75,142,0.20)] sm:aspect-[1.16/1]">
-                  <Image src="/female-doctor-hospital.jpg" alt="Female doctor in a white coat with a stethoscope in a clinic" fill unoptimized preload sizes="(max-width: 1024px) 100vw, 48vw" className="object-cover object-top" />
+                <div role="region" aria-roledescription="carousel" aria-label="Healthcare images" className="w-full">
+                  <div className="relative aspect-[1.16/1] overflow-hidden rounded-[28px] border-[7px] border-white bg-[linear-gradient(145deg,#d9eaff,#f6fbff)] shadow-[0_24px_65px_rgba(22,75,142,0.20)]">
+                    {heroSlides.map((slide, index) => (
+                      <Image
+                        key={slide.src}
+                        src={slide.src}
+                        alt={index === heroSlide ? slide.alt : ""}
+                        aria-hidden={index !== heroSlide}
+                        fill
+                        unoptimized
+                        priority={index === 0}
+                        sizes="(max-width: 1024px) 100vw, 48vw"
+                        className={`transition-opacity duration-700 ${slide.imageClass} ${index === heroSlide ? "opacity-100" : "opacity-0"}`}
+                      />
+                    ))}
+                  </div>
+                  <div className="mt-4 flex items-center justify-center gap-4">
+                    <button
+                      type="button"
+                      aria-label="Previous hero image"
+                      onClick={() => setHeroSlide((current) => (current - 1 + heroSlides.length) % heroSlides.length)}
+                      className="grid h-10 w-10 place-items-center rounded-full border border-blue-100 bg-white text-navy shadow-sm transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                      <ArrowLeft className="h-5 w-5" />
+                    </button>
+                    <div className="flex items-center gap-2" aria-label="Choose hero image">
+                      {heroSlides.map((slide, index) => (
+                        <button
+                          key={slide.src}
+                          type="button"
+                          aria-label={`Show hero image ${index + 1}`}
+                          aria-pressed={index === heroSlide}
+                          onClick={() => setHeroSlide(index)}
+                          className={`h-3 rounded-full transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${index === heroSlide ? "w-7 bg-primary" : "w-3 bg-slate-300 hover:bg-slate-400"}`}
+                        />
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="Next hero image"
+                      onClick={() => setHeroSlide((current) => (current + 1) % heroSlides.length)}
+                      className="grid h-10 w-10 place-items-center rounded-full border border-blue-100 bg-white text-navy shadow-sm transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    >
+                      <ArrowRight className="h-5 w-5" />
+                    </button>
+                  </div>
                 </div>
               </ScrollReveal>
             </div>
