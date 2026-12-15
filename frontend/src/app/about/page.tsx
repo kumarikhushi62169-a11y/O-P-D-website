@@ -7,7 +7,7 @@ export default function AboutPage() {
     <div>
       <section className="w-full bg-light-blue">
         <ScrollReveal className="relative isolate grid w-full overflow-hidden bg-light-blue md:min-h-[clamp(320px,33vw,420px)] md:grid-cols-[0.88fr_1.12fr]">
-          <div className="relative z-10 flex flex-col items-start justify-center px-5 pt-8 pb-5 sm:px-8 sm:pt-10 md:py-10 md:pl-10 lg:pl-16">
+          <div className="relative z-10 flex flex-col items-start justify-center px-5 pt-8 pb-5 sm:px-8 sm:pt-10 md:py-10 md:pl-12 lg:pl-20">
             <span className="inline-flex items-center gap-2 rounded-full bg-[#D9EAFF] px-3 py-1 text-sm font-semibold text-primary">
               <Check aria-hidden="true" className="h-4 w-4" strokeWidth={3} />
               About MKite

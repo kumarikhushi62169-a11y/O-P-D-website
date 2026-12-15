@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HeartPulse, Menu, X } from "lucide-react";
+import { Activity, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { brand } from "@/config/brand";
 
@@ -21,13 +21,10 @@ export function Header() {
     <header className="fixed inset-x-0 top-0 z-50 border-b border-blue-100/80 bg-white/95 shadow-[0_8px_24px_rgba(15,55,115,0.06)] backdrop-blur">
       <nav className="mx-auto flex min-h-[70px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8" aria-label="Main navigation">
         <Link href="/" className="flex shrink-0 items-center gap-2.5" onClick={() => setOpen(false)}>
-          <span className="grid h-10 w-10 place-items-center text-primary" aria-hidden="true">
-            <HeartPulse className="h-8 w-8 stroke-[2.5]" />
+          <span className="grid h-10 w-10 place-items-center text-[#17A6A1]" aria-hidden="true">
+            <Activity className="h-8 w-8 stroke-[2.5]" />
           </span>
-          <span className="leading-tight">
-            <span className="block text-xl font-extrabold tracking-tight text-navy">{brand.name}</span>
-            <span className="block text-[10px] font-semibold tracking-[0.12em] text-slate-500">OPD CARE</span>
-          </span>
+          <span className="text-xl font-extrabold tracking-tight text-primary">{brand.name}</span>
         </Link>
         <div className="hidden items-center gap-7 md:flex">
           {links.map((link) => {
