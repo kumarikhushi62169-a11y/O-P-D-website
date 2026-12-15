@@ -6,25 +6,25 @@ export default function AboutPage() {
   return (
     <div>
       <section className="w-full bg-light-blue">
-        <ScrollReveal className="relative isolate grid w-full overflow-hidden bg-light-blue md:min-h-[clamp(300px,31vw,400px)] md:grid-cols-[0.88fr_1.12fr]">
+        <ScrollReveal className="relative isolate grid w-full overflow-hidden bg-light-blue md:min-h-[clamp(320px,33vw,420px)] md:grid-cols-[0.88fr_1.12fr]">
           <div className="relative z-10 flex flex-col items-start justify-center px-5 pt-8 pb-5 sm:px-8 sm:pt-10 md:py-10 md:pl-10 lg:pl-16">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#D9EAFF] px-3 py-1 text-[13px] font-semibold text-primary">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#D9EAFF] px-3 py-1 text-sm font-semibold text-primary">
               <Check aria-hidden="true" className="h-4 w-4" strokeWidth={3} />
               About MKite
             </span>
-            <h1 className="mt-4 text-[clamp(2rem,4vw,3rem)] leading-[1.02] font-extrabold tracking-[-0.04em] text-navy">
+            <h1 className="mt-4 text-[clamp(2.25rem,4.4vw,3.25rem)] leading-[1.02] font-extrabold tracking-[-0.04em] text-navy">
               Healthcare,
               <br />
               without the <span className="text-primary">waiting.</span>
             </h1>
-            <p className="mt-4 max-w-[470px] text-[15px] leading-[1.5] text-slate-700 sm:text-base">
+            <p className="mt-4 max-w-[500px] text-base leading-[1.55] text-slate-700 sm:text-lg">
               MKite is making healthcare more accessible, efficient, and patient-centric with digital OPD booking and real-time queue tracking.
             </p>
-            <a href="#mission" className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(23,104,239,0.22)] transition hover:bg-[#0757B7]">
+            <a href="#mission" className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(23,104,239,0.22)] transition hover:bg-[#0757B7] sm:text-base">
               Our Mission <span aria-hidden="true">→</span>
             </a>
           </div>
-          <div className="relative min-h-[210px] sm:min-h-[270px] md:min-h-[clamp(300px,31vw,400px)]">
+          <div className="relative min-h-[225px] sm:min-h-[285px] md:min-h-[clamp(320px,33vw,420px)]">
             <Image
               src="/about-clinic.png"
               alt="MKite OPD Care clinic building"
