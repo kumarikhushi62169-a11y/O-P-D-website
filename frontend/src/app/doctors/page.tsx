@@ -171,24 +171,29 @@ function DoctorsSearch() {
               <CircleCheck className="h-4 w-4" />
               Our Specialists
             </p>
-            <h1 className="mt-4 max-w-xl text-[clamp(2.25rem,3.8vw,3.25rem)] leading-[1.04] font-extrabold tracking-[-0.035em] text-navy">
+            <h1 className="mt-4 max-w-xl text-[clamp(2.5rem,4.2vw,3.5rem)] leading-[1.04] font-extrabold tracking-[-0.035em] text-navy">
               Find the right
               <br />
               <span className="text-primary">specialist</span>
             </h1>
-            <p className="mt-4 max-w-[430px] text-base leading-relaxed text-slate-600 sm:text-lg">
+            <p className="mt-4 max-w-[460px] text-base leading-relaxed text-slate-600 sm:text-xl">
               Choose from our experienced doctors and book your OPD token instantly.
             </p>
           </div>
-          <div className="relative mx-auto aspect-[3/2] w-full max-w-[640px] overflow-hidden bg-[#a8d2ed]">
+          <div className="relative mx-auto aspect-[4/3] w-full max-w-[640px] overflow-hidden">
             <Image
-              src="/doctors-team-cc0.jpg"
-              alt="Three doctors discussing patient care"
+              src="/female-doctor-hospital.jpg"
+              alt="Female doctor in a hospital"
               fill
               unoptimized
               priority
               sizes="(max-width: 768px) 100vw, 55vw"
-              className="object-contain"
+              className="object-cover object-top"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 hidden md:block"
+              style={{ background: "linear-gradient(90deg, #EAF4FF 0%, rgba(234,244,255,0.74) 10%, rgba(234,244,255,0.25) 22%, transparent 32%)" }}
             />
           </div>
         </div>
