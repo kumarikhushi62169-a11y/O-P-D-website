@@ -46,12 +46,12 @@ export default function ContactPage() {
       <section className="w-full bg-light-blue">
         <ScrollReveal className="relative isolate grid w-full overflow-hidden bg-light-blue md:min-h-[270px] md:grid-cols-[0.9fr_1.1fr]">
           <div className="relative z-10 flex flex-col items-start justify-center px-5 pt-8 pb-6 sm:px-8 sm:pt-10 sm:pb-7 md:py-8 md:pl-10 lg:pl-16">
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-sm font-semibold text-primary shadow-sm">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-base font-semibold text-primary shadow-sm">
               <MessageCircle className="h-4 w-4" />
               We&apos;re Here to Help
             </p>
-            <h1 className="mt-4 text-[clamp(2rem,4vw,3.5rem)] leading-[1.04] font-extrabold tracking-[-0.04em] text-navy">Get in Touch</h1>
-            <p className="mt-3 max-w-[500px] text-base leading-relaxed text-slate-600 sm:text-lg">
+            <h1 className="mt-4 text-[clamp(2.25rem,4.2vw,3.75rem)] leading-[1.04] font-extrabold tracking-[-0.04em] text-navy">Get in Touch</h1>
+            <p className="mt-3 max-w-[500px] text-base leading-relaxed text-slate-600 sm:text-xl">
               Have questions, feedback, or need support? Our team is ready to assist you with any inquiries about MKite.
             </p>
           </div>
