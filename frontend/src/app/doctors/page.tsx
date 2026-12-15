@@ -165,17 +165,22 @@ function DoctorsSearch() {
   return (
     <div className="doctors-responsive-page min-h-[calc(100vh-70px)] w-full min-w-0 max-w-full overflow-x-clip bg-background">
       <section className="relative isolate overflow-hidden bg-[linear-gradient(115deg,#F5F9FF_0%,#EAF4FF_58%,#D9EAFF_100%)]">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden sm:block">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           <Image
-            src="/doctors-hero-reference.png"
+            src="/female-doctor-hospital.jpg"
             alt=""
             fill
             unoptimized
             priority
             sizes="100vw"
-            className="object-cover object-center"
+            className="object-cover object-[center_55%]"
           />
         </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 sm:hidden"
+          style={{ background: "linear-gradient(90deg, #F5F9FF 0%, rgba(245,249,255,0.98) 44%, rgba(245,249,255,0.78) 70%, rgba(245,249,255,0.5) 100%)" }}
+        />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 hidden sm:block"
@@ -194,17 +199,6 @@ function DoctorsSearch() {
           <p className="mt-2 max-w-[390px] text-base leading-relaxed text-slate-600 sm:text-lg">
             Choose from our experienced doctors and book your OPD token instantly.
           </p>
-          <div aria-hidden="true" className="relative mt-5 aspect-[16/5] min-h-24 overflow-hidden rounded-xl shadow-sm sm:hidden">
-            <Image
-              src="/doctors-hero-reference.png"
-              alt=""
-              fill
-              unoptimized
-              priority
-              sizes="100vw"
-              className="object-cover object-center"
-            />
-          </div>
         </div>
       </section>
 
