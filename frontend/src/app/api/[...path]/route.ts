@@ -8,7 +8,7 @@ async function proxyRequest(request: Request, context: RouteContext): Promise<Re
   const apiPath = path.map((segment) => encodeURIComponent(segment)).join("/");
   const headers = new Headers();
 
-  for (const name of ["accept", "content-type", "cookie", "authorization"]) {
+  for (const name of ["accept", "content-type"]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
@@ -39,10 +39,6 @@ async function proxyRequest(request: Request, context: RouteContext): Promise<Re
     if (value) responseHeaders.set(name, value);
   }
   responseHeaders.set("Cache-Control", "no-store");
-
-  for (const cookie of upstream.headers.getSetCookie()) {
-    responseHeaders.append("Set-Cookie", cookie);
-  }
 
   return new Response(upstream.body, {
     status: upstream.status,

@@ -65,7 +65,6 @@ async function seedExistingDoctors(): Promise<void> {
       } else {
         const existingDoctor = await Doctor.findOne({
           name: doctor.name,
-          userId: { $exists: false },
         }).select("clinicId").lean();
         if (existingDoctor?.clinicId) {
           const updateResult = await Clinic.updateOne(
@@ -112,11 +111,7 @@ async function seedExistingDoctors(): Promise<void> {
       ...(!doctor.profileImageUrl ? { $unset: { profileImageUrl: 1 } } : {}),
       ...(doctor.id ? { $setOnInsert: { _id: new mongoose.Types.ObjectId(doctor.id) } } : {}),
     };
-    await Doctor.updateOne(
-      { name: doctor.name, userId: { $exists: false } },
-      update,
-      { upsert: true },
-    );
+    await Doctor.updateOne({ name: doctor.name }, update, { upsert: true });
   }
 
   const seededDoctorCount = additionsOnly ? existingDoctors.filter((doctor) => doctor.id).length : existingDoctors.length;

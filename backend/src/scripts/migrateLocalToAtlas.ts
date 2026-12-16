@@ -26,15 +26,21 @@ async function migrate(): Promise<void> {
     const targetDb = atlas.db;
     if (!sourceDb || !targetDb) throw new Error("Could not open the source and destination databases.");
 
-    const sourceCollections = await sourceDb.listCollections({}, { nameOnly: true }).toArray();
+    const allSourceCollections = await sourceDb.listCollections({}, { nameOnly: true }).toArray();
+    const removedAccountCount = await sourceDb.collection("users").countDocuments({}).catch(() => 0);
+    const sourceCollections = allSourceCollections.filter(({ name }) => name !== "users");
     const targetNames = new Set((await targetDb.listCollections({}, { nameOnly: true }).toArray()).map(({ name }) => name));
     const plans: Array<{ name: string; sourceDocuments: Record<string, unknown>[]; existingIds: Set<string>; indexes: Array<Record<string, unknown>> }> = [];
 
     for (const { name } of sourceCollections) {
       const source = sourceDb.collection(name);
       const sourceDocuments = await source.find({}).toArray() as Record<string, unknown>[];
+      if (name === "doctors") for (const document of sourceDocuments) delete document.userId;
+      if (name === "appointments") for (const document of sourceDocuments) delete document.patientUserId;
       const targetExists = targetNames.has(name);
       const existingDocuments = targetExists ? await targetDb.collection(name).find({}).toArray() as Record<string, unknown>[] : [];
+      if (name === "doctors") for (const document of existingDocuments) delete document.userId;
+      if (name === "appointments") for (const document of existingDocuments) delete document.patientUserId;
       const sourceById = new Map(sourceDocuments.map((document) => [EJSON.stringify(document._id, { relaxed: false }), document]));
       for (const existing of existingDocuments) {
         const sourceVersion = sourceById.get(EJSON.stringify(existing._id, { relaxed: false }));
@@ -43,7 +49,7 @@ async function migrate(): Promise<void> {
         }
       }
       const indexes = (await source.listIndexes().toArray())
-        .filter((index) => index.name !== "_id_")
+        .filter((index) => index.name !== "_id_" && index.name !== "userId_1")
         .map(({ v: _version, ns: _namespace, ...index }) => index) as unknown as Array<Record<string, unknown>>;
       plans.push({
         name,
@@ -53,7 +59,7 @@ async function migrate(): Promise<void> {
       });
     }
 
-    const unrecognizedTargetCollections = [...targetNames].filter((name) => !sourceCollections.some((collection) => collection.name === name));
+    const unrecognizedTargetCollections = [...targetNames].filter((name) => name !== "users" && !sourceCollections.some((collection) => collection.name === name));
     for (const name of unrecognizedTargetCollections) {
       const count = await targetDb.collection(name).countDocuments({});
       if (count > 0) throw new Error(`Atlas collection "${name}" is not in the local source and contains ${count} document(s). No migration writes were made.`);
@@ -75,6 +81,17 @@ async function migrate(): Promise<void> {
       if (missing.length) await target.insertMany(missing as never[], { ordered: true });
     }
 
+    const targetAccountCount = targetNames.has("users")
+      ? await targetDb.collection("users").countDocuments({})
+      : 0;
+    if (targetNames.has("users")) await targetDb.collection("users").drop();
+    if (targetNames.has("doctors")) await targetDb.collection("doctors").updateMany({}, { $unset: { userId: "" } });
+    if (targetNames.has("appointments")) await targetDb.collection("appointments").updateMany({}, { $unset: { patientUserId: "" } });
+    if (targetNames.has("doctors")) {
+      const doctorIndexes = await targetDb.collection("doctors").listIndexes().toArray();
+      if (doctorIndexes.some((index) => index.name === "userId_1")) await targetDb.collection("doctors").dropIndex("userId_1");
+    }
+
     const verification = [];
     for (const plan of plans) {
       const destinationDocuments = await targetDb.collection(plan.name).find({}).toArray() as Record<string, unknown>[];
@@ -87,7 +104,13 @@ async function migrate(): Promise<void> {
       verification.push({ collection: plan.name, local: plan.sourceDocuments.length, atlas: destinationDocuments.length, identical: exact });
     }
 
-    console.log(JSON.stringify({ sourceDatabase: localDatabaseName, targetDatabase: atlasDatabaseName, collections: verification }, null, 2));
+    console.log(JSON.stringify({
+      sourceDatabase: localDatabaseName,
+      targetDatabase: atlasDatabaseName,
+      removedAccountCount,
+      removedTargetAccountCount: targetAccountCount,
+      collections: verification,
+    }, null, 2));
     if (verification.some((result) => !result.identical)) throw new Error("Atlas verification failed: one or more collections differ from the local source.");
   } finally {
     await Promise.all([local.close(), atlas?.close()]);

@@ -5,7 +5,6 @@ import helmet from "helmet";
 import { env } from "./config/env";
 import { errorHandler } from "./middleware/errorHandler";
 import { appointmentRoutes } from "./routes/appointments.routes";
-import { authRoutes } from "./routes/auth.routes";
 import { clinicRoutes } from "./routes/clinics.routes";
 import { contactRoutes } from "./routes/contact.routes";
 import { doctorRoutes } from "./routes/doctors.routes";
@@ -19,13 +18,11 @@ app.use(cors({
   origin(origin, callback) {
     callback(null, !origin || env.corsOrigins.includes(origin));
   },
-  credentials: true,
 }));
 app.use(express.json({ limit: "1mb" }));
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: true, legacyHeaders: false }));
 
 app.use("/api/health", healthRoutes);
-app.use("/api/auth", authRoutes);
 app.use("/api/doctors", doctorRoutes);
 app.use("/api/clinics", clinicRoutes);
 app.use("/api/contact", contactRoutes);

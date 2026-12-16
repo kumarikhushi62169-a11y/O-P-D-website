@@ -5,8 +5,6 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(4100),
   MONGODB_URI: z.string().trim().min(1).optional(),
   MONGODB_DB_NAME: z.string().trim().min(1).default("opd_care_db"),
-  JWT_SECRET: z.string().min(32).refine((value) => !/^(replace|change-me|development-only)/i.test(value)),
-  JWT_EXPIRES_IN_SECONDS: z.coerce.number().int().positive().default(604800),
   CORS_ORIGIN: z.string().trim().min(1).optional(),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
@@ -29,8 +27,6 @@ export const env = {
   port: values.PORT,
   mongoUri,
   mongoDbName: values.MONGODB_DB_NAME,
-  jwtSecret: values.JWT_SECRET,
-  jwtExpiresInSeconds: values.JWT_EXPIRES_IN_SECONDS,
   corsOrigins,
   nodeEnv: values.NODE_ENV,
 };

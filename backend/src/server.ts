@@ -14,7 +14,6 @@ async function start(): Promise<void> {
       origin(origin, callback) {
         callback(null, !origin || env.corsOrigins.includes(origin));
       },
-      credentials: true,
     },
   });
   app.set("io", io);
