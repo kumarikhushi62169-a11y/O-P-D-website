@@ -18,6 +18,7 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   const response = await fetch(proxyPath, {
     ...init,
     headers,
+    credentials: "include",
   });
   const responseText = await response.text();
   let payload: unknown;

@@ -1,6 +1,7 @@
 import { model, models, Schema, Types } from "mongoose";
 
 export interface AppointmentRecord {
+  patientUserId?: Types.ObjectId;
   doctorId: Types.ObjectId;
   clinicId: Types.ObjectId;
   patientName: string;
@@ -17,6 +18,7 @@ export interface AppointmentRecord {
 
 const appointmentSchema = new Schema<AppointmentRecord>(
   {
+    patientUserId: { type: Schema.Types.ObjectId, ref: "User" },
     doctorId: { type: Schema.Types.ObjectId, ref: "Doctor", required: true },
     clinicId: { type: Schema.Types.ObjectId, ref: "Clinic", required: true },
     patientName: { type: String, required: true, trim: true, minlength: 2, maxlength: 120 },

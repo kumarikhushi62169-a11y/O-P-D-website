@@ -1,6 +1,7 @@
 import { model, models, Schema, Types } from "mongoose";
 
 export interface DoctorRecord {
+  userId?: Types.ObjectId;
   name: string;
   specialty?: string;
   clinicId?: Types.ObjectId;
@@ -14,6 +15,7 @@ export interface DoctorRecord {
 
 const doctorSchema = new Schema<DoctorRecord>(
   {
+    userId: { type: Schema.Types.ObjectId, ref: "User" },
     name: { type: String, required: true, trim: true, minlength: 2, maxlength: 120 },
     specialty: { type: String, trim: true, maxlength: 100 },
     clinicId: { type: Schema.Types.ObjectId, ref: "Clinic" },
@@ -35,6 +37,7 @@ doctorSchema.pre("validate", function () {
   if (this.consultationFee === undefined) this.invalidate("consultationFee", "A published doctor must have a consultation fee.");
 });
 
+doctorSchema.index({ userId: 1 }, { unique: true, sparse: true });
 doctorSchema.index({ listingStatus: 1, specialty: 1, clinicId: 1 });
 doctorSchema.index({ name: "text", specialty: "text" });
 
