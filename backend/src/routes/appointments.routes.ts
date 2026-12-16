@@ -78,7 +78,7 @@ appointmentRoutes.post("/", async (request, response) => {
   const sequence = await TokenSequence.findOneAndUpdate(
     { doctorId: doctor._id, appointmentDate: data.appointmentDate },
     { $inc: { nextValue: 1 } },
-    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
+    { upsert: true, new: true, setDefaultsOnInsert: true },
   );
   const tokenNumber = sequence.nextValue;
   const earlierTokens = await Token.countDocuments({
@@ -129,14 +129,14 @@ appointmentRoutes.post("/:reference/cancel", async (request, response) => {
   const cancelledAppointment = await Appointment.findOneAndUpdate(
     { _id: appointment._id, status: "booked" },
     { $set: { status: "cancelled" }, $unset: { activeBookingKey: 1 } },
-    { returnDocument: "after" },
+    { new: true },
   );
   if (!cancelledAppointment) throw new HttpError(409, "This appointment can no longer be cancelled.");
 
   const token = await Token.findOneAndUpdate(
     { appointmentId: appointment._id, status: { $in: ["waiting", "serving"] } },
     { $set: { status: "cancelled", queuePosition: 0, estimatedWaitMinutes: 0 } },
-    { returnDocument: "after" },
+    { new: true },
   );
   if (!token) throw new HttpError(500, "The appointment was cancelled, but its queue token could not be updated.");
 
