@@ -19,10 +19,31 @@ const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date o
   return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
 }, "Enter a valid date of birth.");
 const patientDobOrAgeSchema = z.union([
-  dateSchema,
-  z.string().regex(/^\d{1,3}$/, "Enter a valid age or date of birth.").refine((value) => Number(value) <= 130, "Enter an age up to 130 years."),
-  z.literal(""),
-]).optional();
+  z.string().trim(),
+  z.undefined(),
+]).transform((value, context) => {
+  if (!value) return undefined;
+
+  if (/^\d{1,3}$/.test(value)) {
+    if (Number(value) <= 130) return value;
+    context.addIssue({ code: "custom", message: "Enter an age from 0 to 130 years." });
+    return z.NEVER;
+  }
+
+  // The registration form is commonly filled with the Indian DD/MM/YYYY format.
+  const dayFirstDate = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+  const normalizedDate = dayFirstDate
+    ? `${dayFirstDate[3]}-${dayFirstDate[2]}-${dayFirstDate[1]}`
+    : value;
+  const parsedDate = dateSchema.safeParse(normalizedDate);
+  if (parsedDate.success) return parsedDate.data;
+
+  context.addIssue({
+    code: "custom",
+    message: "Enter date as DD/MM/YYYY or YYYY-MM-DD, or enter age from 0 to 130.",
+  });
+  return z.NEVER;
+});
 const genderSchema = z.enum(["Female", "Male", "Other"]);
 
 const patientRegistrationSchema = z.object({
@@ -87,7 +108,24 @@ function publicUser(user: { _id: unknown; name: string; email?: string; mobile: 
 
 authRoutes.post("/register/patient", async (request, response) => {
   const parsed = patientRegistrationSchema.safeParse(request.body);
-  if (!parsed.success) throw new HttpError(400, parsed.error.issues[0]?.message ?? "Invalid registration details.");
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const fieldLabels: Record<string, string> = {
+      name: "Full name",
+      mobile: "Mobile number",
+      email: "Email",
+      dob: "Date of birth or age",
+      gender: "Gender",
+      password: "Password",
+      privacyConsent: "Consent",
+    };
+    const field = typeof issue?.path[0] === "string" ? issue.path[0] : undefined;
+    const label = field ? fieldLabels[field] : undefined;
+    const detail = issue?.message === "Invalid input" || issue?.message === "Invalid option"
+      ? "is invalid. Please check this field."
+      : issue?.message ?? "is invalid. Please check this field.";
+    throw new HttpError(400, label ? `${label}: ${detail}` : detail);
+  }
 
   const data = parsed.data;
   const dobIsAge = Boolean(data.dob && /^\d{1,3}$/.test(data.dob));

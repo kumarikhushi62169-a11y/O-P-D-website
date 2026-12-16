@@ -4,6 +4,25 @@ import { useState, type FormEvent } from "react";
 import { apiRequest } from "@/lib/api";
 import { ScrollReveal } from "@/components/ScrollReveal";
 
+function isValidDateOfBirthOrAge(value: string): boolean {
+  if (!value) return true;
+  if (/^\d{1,3}$/.test(value)) return Number(value) <= 130;
+
+  const dayFirstDate = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+  const isoDate = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  const parts = dayFirstDate
+    ? { year: Number(dayFirstDate[3]), month: Number(dayFirstDate[2]), day: Number(dayFirstDate[1]) }
+    : isoDate
+      ? { year: Number(isoDate[1]), month: Number(isoDate[2]), day: Number(isoDate[3]) }
+      : undefined;
+
+  if (!parts) return false;
+  const date = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
+  return date.getUTCFullYear() === parts.year
+    && date.getUTCMonth() === parts.month - 1
+    && date.getUTCDate() === parts.day;
+}
+
 export default function PatientRegistrationPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -14,6 +33,14 @@ export default function PatientRegistrationPage() {
     setSuccess("");
     const form = event.currentTarget;
     const formData = new FormData(form);
+    const dateOfBirthOrAge = String(formData.get("dob") ?? "").trim();
+
+    if (!isValidDateOfBirthOrAge(dateOfBirthOrAge)) {
+      setError("Date of Birth or Age: Enter a valid date as DD/MM/YYYY or an age from 0 to 130.");
+      const dateField = form.elements.namedItem("dob");
+      if (dateField instanceof HTMLInputElement) dateField.focus();
+      return;
+    }
 
     try {
       const response = await apiRequest<{ user: { name: string } }>("/api/auth/register/patient", {
@@ -22,7 +49,7 @@ export default function PatientRegistrationPage() {
           name: formData.get("name"),
           mobile: formData.get("mobile"),
           email: formData.get("email"),
-          dob: formData.get("dob"),
+          dob: dateOfBirthOrAge,
           gender: formData.get("gender"),
           password: formData.get("password"),
           privacyConsent: formData.get("privacyConsent") === "true",
@@ -44,7 +71,7 @@ export default function PatientRegistrationPage() {
           <label className="text-sm font-semibold text-slate-700">Full Name *<input required name="name" className="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3" /></label>
           <label className="text-sm font-semibold text-slate-700">Mobile Number *<input required name="mobile" type="tel" pattern="[0-9]{10}" autoComplete="tel" className="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3" /></label>
           <label className="text-sm font-semibold text-slate-700">Email<input name="email" type="email" className="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3" /></label>
-          <label className="text-sm font-semibold text-slate-700">Date of Birth or Age<input name="dob" placeholder="YYYY-MM-DD or age in years" className="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3" /></label>
+          <label className="text-sm font-semibold text-slate-700">Date of Birth or Age<input name="dob" autoComplete="bday" inputMode="numeric" placeholder="DD/MM/YYYY" className="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3" /></label>
           <label className="text-sm font-semibold text-slate-700">Gender<select name="gender" required className="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3"><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option></select></label>
           <label className="text-sm font-semibold text-slate-700">Password *<input required name="password" type="password" minLength={8} maxLength={72} autoComplete="new-password" className="mt-2 h-11 w-full rounded-lg border border-slate-200 px-3" /></label>
         </div>
