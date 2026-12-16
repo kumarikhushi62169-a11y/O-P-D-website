@@ -44,8 +44,8 @@ export default function ContactPage() {
   return (
     <>
       <section className="w-full bg-light-blue">
-        <ScrollReveal className="relative isolate grid w-full overflow-hidden bg-light-blue md:min-h-[270px] md:grid-cols-[0.9fr_1.1fr]">
-          <div className="relative z-10 flex flex-col items-start justify-center px-5 pt-8 pb-6 sm:px-8 sm:pt-10 sm:pb-7 md:py-8 md:pl-10 lg:pl-16">
+        <ScrollReveal className="relative isolate grid w-full overflow-hidden bg-light-blue md:min-h-[340px] md:grid-cols-[0.9fr_1.1fr]">
+          <div className="relative z-10 flex flex-col items-start justify-center px-5 pt-8 pb-6 sm:px-8 sm:pt-10 sm:pb-7 md:py-8 md:pl-14 lg:pl-24">
             <p className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-base font-semibold text-primary shadow-sm">
               <MessageCircle className="h-4 w-4" />
               We&apos;re Here to Help
@@ -55,7 +55,7 @@ export default function ContactPage() {
               Have questions, feedback, or need support? Our team is ready to assist you with any inquiries about MKite.
             </p>
           </div>
-          <div className="relative min-h-[190px] sm:min-h-[230px] md:min-h-[270px]">
+          <div className="relative min-h-[210px] sm:min-h-[260px] md:min-h-[340px]">
             <Image
               src="/contact-hero.png"
               alt="Hands holding a medical cross, surrounded by healthcare symbols"
@@ -65,6 +65,7 @@ export default function ContactPage() {
               sizes="(max-width: 768px) 100vw, 55vw"
               className="object-cover object-center"
             />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-white/20" />
           </div>
         </ScrollReveal>
       </section>
