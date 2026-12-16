@@ -164,10 +164,10 @@ function DoctorsSearch() {
 
   return (
     <div className="doctors-responsive-page min-h-[calc(100vh-70px)] w-full min-w-0 max-w-full overflow-x-clip bg-background">
-      <section className="overflow-hidden bg-[#EAF4FF]">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-8 sm:px-6 sm:py-10 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12 lg:px-8 lg:py-12">
-          <div className="min-w-0 md:pl-3 lg:pl-6">
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-sm font-semibold text-primary shadow-sm">
+      <section className="w-full overflow-hidden bg-white px-0 pb-8 pt-0 sm:pb-10 lg:pb-12">
+        <div className="mx-auto grid w-full max-w-[1800px] items-stretch overflow-hidden rounded-b-3xl bg-[linear-gradient(110deg,#EAF4FF_0%,#FFFFFF_54%,#F3F8FF_100%)] shadow-[0_12px_32px_rgba(15,60,120,0.08)] md:grid-cols-2">
+          <div className="flex min-w-0 flex-col items-start justify-center bg-transparent px-6 py-8 sm:px-9 sm:py-10 md:px-0 md:pl-[5%] lg:pl-[10%] lg:pr-12">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-primary shadow-sm">
               <CircleCheck className="h-4 w-4" />
               Our Specialists
             </p>
@@ -180,21 +180,17 @@ function DoctorsSearch() {
               Choose from our experienced doctors and book your OPD token instantly.
             </p>
           </div>
-          <div className="relative mx-auto aspect-[16/10] w-full max-w-[640px] overflow-hidden">
-            <Image
-              src="/female-doctor-hospital.jpg"
-              alt="Female doctor in a hospital"
-              fill
-              unoptimized
-              priority
-              sizes="(max-width: 768px) 100vw, 55vw"
-              className="object-cover object-top"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 hidden md:block"
-              style={{ background: "linear-gradient(90deg, #EAF4FF 0%, rgba(234,244,255,0.74) 10%, rgba(234,244,255,0.25) 22%, transparent 32%)" }}
-            />
+          <div className="relative mx-auto aspect-[5/3] w-full max-w-[700px] overflow-hidden bg-transparent">
+            <div className="absolute inset-2 overflow-hidden sm:inset-3">
+              <Image
+                src="/doctors-hero.jpg"
+                alt="Smiling doctor with healthcare symbols"
+                fill
+                priority
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-contain"
+              />
+            </div>
           </div>
         </div>
       </section>

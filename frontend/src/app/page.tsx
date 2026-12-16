@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, CheckCircle2, ClipboardCheck, Clock3, Eye, MapPin, Search, ShieldCheck, Star, UsersRound, Zap } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, ClipboardCheck, Eye, MapPin, Search, ShieldCheck, Star, Stethoscope, UsersRound, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import doctorRecords from "@/data/doctors.json";
@@ -20,13 +20,18 @@ const testimonials = [
     name: "Dr. Priya Sharma",
     qualification: "BDS, MDS (Dental)",
   },
+  {
+    quote: "Simple to use for both staff and patients. We switched to MKite last year and have never looked back. Highly recommend for any clinic.",
+    name: "Dr. Amit Verma",
+    qualification: "MBBS, DNB (Pediatrics)",
+  },
 ];
 
 const heroSlides = [
-  { src: "/female-doctor-hospital.jpg", alt: "Female doctor in a hospital", imageClass: "object-cover object-top" },
+  { src: "/hospital-ward.jpg", alt: "Bright hospital ward with patient beds", imageClass: "object-cover object-center" },
+  { src: "/clinic-reception.jpg", alt: "Modern hospital reception area", imageClass: "object-cover object-center" },
   { src: "/doctors-team-cc0.jpg", alt: "Three doctors discussing patient care", imageClass: "object-cover object-center" },
   { src: "/about-clinic.png", alt: "MKite OPD Care clinic building", imageClass: "object-cover object-center" },
-  { src: "/doctors-hero-stethoscope.avif", alt: "Stethoscope on a light blue background", imageClass: "object-contain" },
 ] as const;
 
 type DoctorSuggestion = {
@@ -60,6 +65,14 @@ export default function Home() {
     return () => window.clearInterval(intervalId);
   }, []);
 
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const intervalId = window.setInterval(() => {
+      setTestimonial((current) => (current + 1) % testimonials.length);
+    }, 5000);
+    return () => window.clearInterval(intervalId);
+  }, []);
+
   function submitDoctorSearch(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
     const params = new URLSearchParams();
@@ -84,9 +97,9 @@ export default function Home() {
 
   return (
     <>
-      <section className="home-responsive-page relative w-full min-w-0 overflow-hidden bg-[linear-gradient(115deg,#EAF4FF_0%,#F5F9FF_48%,#EAF4FF_100%)] pb-12 pt-8 sm:pb-16 sm:pt-12">
-        <div className="mx-auto w-full max-w-7xl min-w-0 px-4 sm:px-6 lg:px-8">
-          <div className="grid items-center gap-8 md:grid-cols-[1.2fr_0.8fr] md:gap-8">
+      <section className="home-responsive-page relative w-full min-w-0 overflow-hidden bg-[linear-gradient(115deg,#EAF4FF_0%,#F5F9FF_48%,#EAF4FF_100%)] pb-12 pt-12 sm:pb-16 sm:pt-16">
+        <div className="mx-auto w-full max-w-[1440px] min-w-0 px-4 sm:px-6 lg:px-8">
+          <div className="grid items-center gap-8 md:grid-cols-[1.1fr_0.9fr] md:gap-8">
             <div className="min-w-0">
               <ScrollReveal>
                 <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-[#E2F5F3] px-4 py-2 text-xs font-bold text-[#147A75] sm:text-sm"><CheckCircle2 className="h-4 w-4" />Your Health, Our Priority</p>
@@ -128,9 +141,10 @@ export default function Home() {
               </div>
               <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-slate-600"><span className="text-primary">Instant booking</span><span className="text-slate-300">•</span><span className="text-primary">Live tracking</span></p>
             </div>
-              <ScrollReveal className="relative mx-auto w-full max-w-[520px] lg:max-w-none" delay={160}>
+              <ScrollReveal className="relative mx-auto w-[95%] max-w-[600px] lg:max-w-none" delay={160}>
                 <div role="region" aria-roledescription="carousel" aria-label="Healthcare images" className="w-full">
-                  <div className="relative aspect-[1.16/1] overflow-hidden rounded-[28px] border-[7px] border-white bg-[#a8d2ed] shadow-[0_24px_65px_rgba(22,75,142,0.20)]">
+                  <div className="relative aspect-[1.45/1] rounded-[28px] border-[7px] border-white bg-[#a8d2ed] shadow-[0_24px_65px_rgba(22,75,142,0.20)]">
+                    <div className="absolute inset-0 overflow-hidden rounded-[21px]">
                     {heroSlides.map((slide, index) => (
                       <Image
                         key={slide.src}
@@ -144,6 +158,15 @@ export default function Home() {
                         className={`transition-opacity duration-700 ${slide.imageClass} ${index === activeHeroSlide ? "opacity-100" : "opacity-0"}`}
                       />
                     ))}
+                    </div>
+                    <div className="absolute right-3 top-[2%] z-10 flex -translate-y-1/2 items-center gap-3 rounded-2xl bg-white px-3 py-2.5 shadow-lg sm:right-5 sm:gap-4 sm:px-4 sm:py-3">
+                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-100 text-primary sm:h-12 sm:w-12"><UsersRound className="h-5 w-5 sm:h-6 sm:w-6" /></span>
+                      <span><strong className="block text-lg leading-tight text-slate-950 sm:text-xl">100K+</strong><span className="text-xs text-slate-500 sm:text-sm">Happy Patients</span></span>
+                    </div>
+                    <div className="absolute bottom-3 left-3 z-10 flex translate-y-[65%] items-center gap-3 rounded-2xl bg-white px-3 py-2.5 shadow-lg sm:bottom-5 sm:left-5 sm:gap-4 sm:px-4 sm:py-3">
+                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-100 text-primary sm:h-12 sm:w-12"><Stethoscope className="h-5 w-5 sm:h-6 sm:w-6" /></span>
+                      <span><strong className="block text-lg leading-tight text-slate-950 sm:text-xl">25+</strong><span className="text-xs text-slate-500 sm:text-sm">Specialist Doctors</span></span>
+                    </div>
                   </div>
                   <div className="mt-4 flex items-center justify-center gap-4">
                     <button
@@ -180,8 +203,8 @@ export default function Home() {
             </div>
             <ScrollReveal className="relative z-10 mx-auto mt-9 grid w-full min-w-0 max-w-[1024px] grid-cols-1 overflow-hidden rounded-2xl border border-blue-100 bg-[#F8FBFF] shadow-[0_14px_35px_rgba(15,60,120,0.10)] sm:mt-12 md:grid-cols-3">
               {[
-                [UsersRound, "Trusted by", "97,000+", "Happy Patients", "bg-[#DDF5F3]", "text-teal"],
-                [Clock3, "Time Saved", "45+ Min", "Per Visit", "bg-[#dce7ff]", "text-primary"],
+                [UsersRound, "Trusted by", "100K+", "Happy Patients", "bg-[#DDF5F3]", "text-teal"],
+                [Stethoscope, "Our Network", "25+", "Specialist Doctors", "bg-[#dce7ff]", "text-primary"],
                 [ShieldCheck, "Security", "100%", "Secure Payments", "bg-[#dfe9ff]", "text-primary"],
               ].map(([Icon, kicker, value, label, iconBg, iconColor]) => (
                 <div key={String(label)} className={`group/stat relative z-0 flex min-w-0 items-center justify-center gap-3 border-b border-blue-100 px-3 py-5 transition-transform duration-300 ease-out hover:z-10 hover:scale-[1.02] last:border-b-0 md:border-b-0 md:px-2 md:py-6 lg:gap-4 lg:px-6 ${String(label) === "Per Visit" ? "md:translate-y-[3px]" : ""}`}>
@@ -242,26 +265,30 @@ export default function Home() {
         </ScrollReveal>
       </section>
 
-      <section className="bg-[#F5F9FF] py-16 sm:py-20">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <section className="bg-[#F8FAFC] py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <ScrollReveal className="text-center">
             <p className="text-sm font-semibold text-primary">Testimonials</p>
             <h2 className="mt-2 text-3xl font-bold text-slate-900">What Doctors Say</h2>
             <p className="mt-3 text-slate-600">See why doctors trust MKite to manage their OPD and serve patients better.</p>
           </ScrollReveal>
-          <ScrollReveal className="relative mt-8 rounded-2xl border border-blue-200 bg-[#EAF4FF] px-12 py-8 text-center shadow-[0_12px_35px_rgba(15,60,120,0.08)] sm:p-8">
-            <div className="flex justify-center gap-1 text-amber-400">{[1,2,3,4,5].map((star) => <Star key={star} className="h-5 w-5 fill-current" />)}</div>
-            <blockquote className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-slate-700">“{testimonials[testimonial].quote}”</blockquote>
-            <p className="mt-6 font-bold text-slate-900">{testimonials[testimonial].name}</p>
-            <p className="mt-1 text-sm text-slate-500">{testimonials[testimonial].qualification}</p>
-            <button type="button" onClick={() => changeTestimonial(-1)} aria-label="Previous testimonial" className="absolute left-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-slate-200 bg-white text-slate-500"><ArrowLeft className="h-4 w-4" /></button>
-            <button type="button" onClick={() => changeTestimonial(1)} aria-label="Next testimonial" className="absolute right-3 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-slate-200 bg-white text-slate-500"><ArrowRight className="h-4 w-4" /></button>
-            <div className="mt-6 flex justify-center gap-2" aria-label="Testimonial navigation">
+          <div className="relative mt-8 px-8 sm:px-14">
+            <ScrollReveal className="rounded-2xl border border-slate-200 bg-white px-6 py-8 text-left shadow-[0_12px_28px_rgba(15,23,42,0.12)] sm:min-h-[330px] sm:px-14 sm:py-10">
+            <div className="flex gap-1 text-amber-400" aria-label="5 out of 5 stars">{[1,2,3,4,5].map((star) => <Star key={star} aria-hidden="true" className="h-5 w-5 fill-current" />)}</div>
+            <blockquote className="mt-6 text-lg leading-8 text-slate-700 sm:text-[22px] sm:leading-9">“{testimonials[testimonial].quote}”</blockquote>
+            <div className="mt-7 border-t border-slate-200 pt-6">
+              <p className="text-lg font-bold text-slate-900">{testimonials[testimonial].name}</p>
+              <p className="mt-1 text-base text-slate-500">{testimonials[testimonial].qualification}</p>
+            </div>
+            </ScrollReveal>
+            <button type="button" onClick={() => changeTestimonial(-1)} aria-label="Previous testimonial" className="absolute left-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-md transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-14 sm:w-14"><ArrowLeft className="h-5 w-5" /></button>
+            <button type="button" onClick={() => changeTestimonial(1)} aria-label="Next testimonial" className="absolute right-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-primary bg-white text-slate-600 shadow-md transition hover:bg-blue-50 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-14 sm:w-14"><ArrowRight className="h-5 w-5" /></button>
+            <div className="mt-5 flex justify-center gap-2" aria-label="Testimonial navigation">
               {testimonials.map((item, index) => (
-                <button key={item.name} type="button" aria-label={`Go to testimonial ${index + 1}`} onClick={() => setTestimonial(index)} className={`h-2 rounded-full ${testimonial === index ? "w-6 bg-primary" : "w-2 bg-slate-300"}`} />
+                <button key={item.name} type="button" aria-label={`Go to testimonial ${index + 1}`} aria-current={testimonial === index ? "true" : undefined} onClick={() => setTestimonial(index)} className={`h-2 rounded-full transition-all ${testimonial === index ? "w-7 bg-primary" : "w-2 bg-slate-300 hover:bg-slate-400"}`} />
               ))}
             </div>
-          </ScrollReveal>
+          </div>
         </div>
       </section>
     </>
