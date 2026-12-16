@@ -44,7 +44,6 @@ export function Header() {
           })}
         </div>
         <div className="hidden items-center gap-2 md:flex">
-          <Link href="/login" className="rounded-lg border border-blue-100 px-4 py-2 text-sm font-semibold text-[#17447f] transition hover:bg-blue-50">Login</Link>
           <Link href="/doctors" className="rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700">Book Appointment</Link>
         </div>
         <button type="button" className="grid h-11 w-11 place-items-center rounded-lg text-slate-700 md:hidden" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
@@ -70,7 +69,6 @@ export function Header() {
                 </Link>
               );
             })}
-            <Link href="/login" className="rounded-lg px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50" onClick={() => setOpen(false)}>Login</Link>
             <Link href="/doctors" className="mt-2 rounded-lg bg-primary px-3 py-3 text-center text-sm font-bold text-white hover:bg-blue-700" onClick={() => setOpen(false)}>Book Appointment</Link>
           </div>
         </div>

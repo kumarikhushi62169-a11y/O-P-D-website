@@ -244,27 +244,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto my-10 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <ScrollReveal className="w-full">
-        <div className="relative flex min-h-[390px] w-full flex-col items-center overflow-hidden rounded-[28px] bg-[radial-gradient(ellipse_at_50%_45%,#1A68C9_0%,#0B2F63_72%)] px-5 pt-12 text-center text-white shadow-[0_20px_50px_rgba(11,47,99,0.2)] sm:min-h-[420px] sm:pt-14">
-          <div aria-hidden="true" className="absolute left-1/2 top-10 -translate-x-1/2 text-blue-400 drop-shadow-lg">
-            <ShieldCheck className="h-[70px] w-[70px] fill-[#3479ed] stroke-blue-200 stroke-[2.4] max-sm:h-14 max-sm:w-14" />
-          </div>
-          <div aria-hidden="true" className="absolute left-[7%] top-[150px] hidden text-blue-400 opacity-40 sm:block">
-            <ShieldCheck className="h-[84px] w-[84px] fill-[#3479ed] stroke-blue-200 stroke-[2.4]" />
-          </div>
-          <div aria-hidden="true" className="absolute right-[7%] top-[150px] hidden text-blue-400 opacity-40 sm:block">
-            <ShieldCheck className="h-[84px] w-[84px] fill-[#3479ed] stroke-blue-200 stroke-[2.4]" />
-          </div>
-          <h2 className="relative mt-[74px] text-3xl leading-tight font-bold tracking-tight sm:mt-[88px] sm:text-[45px]">Are you a Doctor?</h2>
-          <p className="relative mt-4 max-w-[760px] text-[19px] leading-[1.4] text-blue-100 max-sm:mt-3 max-sm:text-sm">Join hundreds of doctors using MKite to streamline their OPD and<br className="max-sm:hidden" /> improve patient experience.</p>
-          <Link href="/register/doctor" className="relative mt-7 flex min-h-12 min-w-0 items-center justify-center gap-4 rounded-xl bg-white px-7 text-sm font-bold text-[#2145a0] shadow-sm transition hover:bg-blue-50 sm:mt-8 sm:h-[58px] sm:min-w-[250px] sm:text-base">
-            Register Your Clinic <ArrowRight className="h-5 w-5" />
-          </Link>
-        </div>
-        </ScrollReveal>
-      </section>
-
       <section className="bg-[#F8FAFC] py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <ScrollReveal className="text-center">
