@@ -12,7 +12,7 @@ const tabIcons = { overview: Activity, doctors: Stethoscope, clinics: Hospital, 
 const idOf = (row: Row) => String(row._id ?? row.id ?? "");
 
 export default function AdminDashboardPage() {
-  const router = useRouter();
+  const router = useRouter(); 
   const { t, formatDate, formatNumber } = useLanguage();
   const [tab, setTab] = useState<Tab>("overview");
   const [name, setName] = useState("");
