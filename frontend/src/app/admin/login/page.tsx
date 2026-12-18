@@ -20,14 +20,40 @@ export default function AdminLoginPage() {
   useEffect(() => {
     const checkBackend = async () => {
       try {
-        await apiRequest("/api/health");
-        setBackendStatus("online");
-      } catch {
+        console.log("Checking backend health...");
+        const response = await fetch("/api/health");
+        
+        if (!response.ok) {
+          console.error("Health check failed:", response.status, response.statusText);
+          setBackendStatus("offline");
+          return;
+        }
+        
+        const data = await response.json();
+        console.log("Backend health response:", data);
+        
+        if (data.success && data.database === "connected") {
+          setBackendStatus("online");
+        } else {
+          setBackendStatus("offline");
+        }
+      } catch (error) {
+        console.error("Backend check error:", error);
         setBackendStatus("offline");
       }
     };
+    
     checkBackend();
-  }, []);
+    
+    // Retry every 30 seconds if offline
+    const interval = setInterval(() => {
+      if (backendStatus === "offline") {
+        checkBackend();
+      }
+    }, 30000);
+    
+    return () => clearInterval(interval);
+  }, [backendStatus]);
 
   async function submitLogin(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
