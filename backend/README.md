@@ -28,7 +28,7 @@ Then seed the doctor and clinic cards already present in the website, from `opd-
 npm run seed:catalog
 ```
 
-The seed is idempotent and only inserts missing catalog records. It never creates patient records. The current website has one doctor registration step with basic details; newly registered doctors are stored as pending and are not published in the search results because the site currently has no clinic/specialty/availability completion form or admin approval screen.
+The seed is idempotent and only inserts missing catalog records. It never creates patient records. Newly registered doctors are stored as pending and are not published in search results until an authenticated administrator publishes their listing from `/admin/dashboard`.
 
 ## Current API
 
@@ -39,6 +39,7 @@ The seed is idempotent and only inserts missing catalog records. It never create
 - `GET /api/doctors?q=&city=&specialty=&availability=available&minFee=&maxFee=`
 - `GET /api/doctors/:doctorId` (profile and public daily queue summary)
 - `GET /api/doctors/specialties`
+- `POST /api/admin/doctors`, `PATCH /api/admin/doctors/:id` (admin-only doctor profile and OPD schedule editing)
 - `GET /api/clinics`, `GET /api/clinics/cities`
 - `POST /api/appointments`
 - `POST /api/appointments/:bookingReference/cancel`
@@ -47,13 +48,13 @@ The seed is idempotent and only inserts missing catalog records. It never create
 - `POST /api/contact` (validates and stores a contact inquiry; no public read endpoint)
 - `GET /api/contact?page=1&limit=20&status=all|new|resolved` (admin only)
 - `PATCH /api/contact/:inquiryId/status` (admin only; `new` or `resolved`)
-- Socket.IO events: client emits `token:join`; server broadcasts `token:update` to that booking's private reference room. Tracking also polls every 15 seconds as a fallback.
+- Socket.IO events: clients emit `token:join` for private booking tracking or `doctor:join` with the published doctor and clinic IDs for the public serving-token display. Updates are scoped to the matching doctor/clinic room. Tracking also polls every 15 seconds as a fallback.
 
 Account passwords are bcrypt-hashed. Login uses an HTTP-only cookie; the JWT secret is required and must be generated locally. Booking references are random and are required to view or cancel a token. Patient booking details are only returned to the appointment-creation response where needed and are not included in public queue tracking.
 
-The doctor-directory “Get Token” link opens the doctor profile with its booking form; “OPD Status” opens the same profile with the public queue summary. Patients track their own token using the unguessable booking reference rather than a phone-number lookup.
+The doctor-directory profile links open the matching database-backed profile. The admin Doctor editor can maintain qualification, years of experience, doctor-specific competencies, working weekdays (0=Sunday through 6=Saturday), and one or more `HH:mm-HH:mm` OPD sessions. These fields are optional for older doctor records; a missing schedule is reported as unavailable rather than inferred from legacy timings or the `isOpen` flag. OPD status uses Asia/Kolkata time, and the public serving-token room exposes only the token number and status. Patients track their own token using the unguessable booking reference rather than a phone-number lookup.
 
-The current website does not have payment, review submission, notification, doctor schedule management, or a six-step doctor-profile form. Accordingly, those collections and management endpoints are not created. Doctor specialties are derived from published doctor records rather than stored in a separate collection. Contact inquiries are stored in the `contactinquiries` collection and can only be viewed by an authenticated admin.
+The current website does not have payment, review submission, notifications, or a six-step doctor-profile form. Accordingly, those collections and management endpoints are not created. Doctor specialties are derived from published doctor records rather than stored in a separate collection. Contact inquiries are stored in the `contactinquiries` collection and can only be viewed by an authenticated admin.
 
 ## Admin contact inbox
 

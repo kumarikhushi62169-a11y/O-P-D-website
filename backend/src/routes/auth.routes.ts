@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { Response, Router } from "express";
+import rateLimit from "express-rate-limit";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { env } from "../config/env";
@@ -9,6 +10,14 @@ import { Doctor } from "../models/Doctor";
 import { User, UserRole } from "../models/User";
 
 export const authRoutes = Router();
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: "Too many login attempts. Please try again after 15 minutes." },
+});
 
 const nameSchema = z.string().trim().min(2, "Enter your full name.").max(120);
 const mobileSchema = z.string().trim().regex(/^\+?[0-9\s()-]{10,18}$/, "Enter a valid mobile number.");
@@ -96,7 +105,7 @@ function setAuthCookie(token: string, response: Response): void {
   });
 }
 
-function publicUser(user: { _id: unknown; name: string; email?: string; mobile: string; role: UserRole }) {
+function publicUser(user: { _id: unknown; name: string; email?: string; mobile?: string; role: UserRole }) {
   return {
     id: String(user._id),
     name: user.name,
@@ -174,7 +183,23 @@ authRoutes.post("/register/doctor", async (request, response) => {
   });
 });
 
-authRoutes.post("/login", async (request, response) => {
+authRoutes.post("/admin/login", loginLimiter, async (request, response) => {
+  const parsed = z.object({
+    email: z.string().trim().email().max(254),
+    password: z.string().min(1).max(72),
+  }).safeParse(request.body);
+  if (!parsed.success) throw new HttpError(400, "Enter a valid email address and password.");
+
+  const user = await User.findOne({ email: parsed.data.email.toLowerCase(), role: "admin" }).select("+passwordHash");
+  if (!user || user.status !== "active" || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
+    throw new HttpError(401, "The email or password is incorrect.");
+  }
+
+  setAuthCookie(createAuthToken(String(user._id), user.role), response);
+  response.json({ success: true, data: { user: publicUser(user) } });
+});
+
+authRoutes.post("/login", loginLimiter, async (request, response) => {
   const parsed = loginSchema.safeParse(request.body);
   if (!parsed.success) throw new HttpError(400, parsed.error.issues[0]?.message ?? "Invalid login details.");
 
@@ -200,7 +225,7 @@ authRoutes.post("/logout", (_request, response) => {
     sameSite: env.nodeEnv === "production" ? "none" : "lax",
     path: "/",
   });
-  response.json({ success: true });
+  response.json({ success: true, data: { loggedOut: true } });
 });
 
 authRoutes.get("/me", requireAuth, async (request, response) => {

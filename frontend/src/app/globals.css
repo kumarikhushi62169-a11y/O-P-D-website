@@ -107,3 +107,7 @@ textarea {
     scroll-behavior: smooth;
   }
 }
+
+html[data-locale="hi"] body {
+  font-family: "Noto Sans Devanagari", "Nirmala UI", var(--font-inter), sans-serif;
+}

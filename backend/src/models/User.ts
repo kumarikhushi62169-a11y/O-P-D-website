@@ -5,7 +5,7 @@ export type UserRole = "patient" | "doctor" | "admin";
 export interface UserRecord {
   name: string;
   email?: string;
-  mobile: string;
+  mobile?: string;
   passwordHash: string;
   role: UserRole;
   status: "active" | "suspended";
@@ -19,7 +19,13 @@ const userSchema = new Schema<UserRecord>(
   {
     name: { type: String, required: true, trim: true, minlength: 2, maxlength: 120 },
     email: { type: String, trim: true, lowercase: true, maxlength: 254 },
-    mobile: { type: String, required: true, trim: true, minlength: 10, maxlength: 15 },
+    mobile: {
+      type: String,
+      required: function (this: UserRecord) { return this.role !== "admin"; },
+      trim: true,
+      minlength: 10,
+      maxlength: 15,
+    },
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: ["patient", "doctor", "admin"], required: true },
     status: { type: String, enum: ["active", "suspended"], default: "active", required: true },
@@ -31,6 +37,11 @@ const userSchema = new Schema<UserRecord>(
   { timestamps: true },
 );
 
+userSchema.index({ role: 1 }, {
+  unique: true,
+  partialFilterExpression: { role: "admin" },
+  name: "one_admin_role",
+});
 userSchema.index({ mobile: 1 }, { unique: true });
 userSchema.index({ email: 1 }, { unique: true, partialFilterExpression: { email: { $type: "string" } } });
 

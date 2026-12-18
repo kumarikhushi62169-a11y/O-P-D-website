@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check, ChevronLeft, ChevronRight, LogOut, Mail, Phone, RefreshCw } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 type InquiryStatus = "new" | "resolved";
 type StatusFilter = "all" | InquiryStatus;
@@ -34,6 +35,7 @@ const filters: { value: StatusFilter; label: string }[] = [
 ];
 
 export default function AdminInquiriesPage() {
+  const { t, formatDate } = useLanguage();
   const router = useRouter();
   const [adminName, setAdminName] = useState("");
   const [inbox, setInbox] = useState<InboxData | null>(null);
@@ -122,18 +124,18 @@ export default function AdminInquiriesPage() {
         <header className="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.12em] text-primary">MKite Admin</p>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">Contact inbox</h1>
-            <p className="mt-2 text-sm text-slate-600">Review and manage messages sent through your website.</p>
-            {adminName && <p className="mt-3 text-sm font-medium text-slate-700">Signed in as {adminName}</p>}
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{t("Contact inbox")}</h1>
+            <p className="mt-2 text-sm text-slate-600">{t("Review and manage messages sent through your website.")}</p>
+            {adminName && <p className="mt-3 text-sm font-medium text-slate-700">{t("Signed in as {name}", { name: adminName })}</p>}
           </div>
           <div className="flex flex-wrap gap-3">
             <button type="button" onClick={() => { setError(""); setLoading(true); setRefreshKey((current) => current + 1); }} disabled={loading} className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60">
               <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-              Refresh
+              {t("Refresh")}
             </button>
             <button type="button" onClick={() => void signOut()} className="inline-flex h-10 items-center gap-2 rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white transition hover:bg-slate-700">
               <LogOut className="h-4 w-4" />
-              Sign out
+              {t("Sign out")}
             </button>
           </div>
         </header>
@@ -141,7 +143,7 @@ export default function AdminInquiriesPage() {
 
         {error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
 
-        <section className="mt-6 grid gap-4 sm:grid-cols-3" aria-label="Inquiry totals">
+        <section className="mt-6 grid gap-4 sm:grid-cols-3" aria-label={t("Inquiry totals")}>
           {[
             { label: "Total messages", count: inbox?.counts.all ?? 0, style: "text-slate-950" },
             { label: "New", count: inbox?.counts.new ?? 0, style: "text-blue-700" },
@@ -149,7 +151,7 @@ export default function AdminInquiriesPage() {
           ].map((item) => (
             <ScrollReveal key={item.label} className="h-full">
             <div className="h-full rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">{item.label}</p>
+              <p className="text-sm font-medium text-slate-500">{t(item.label)}</p>
               <p className={`mt-2 text-3xl font-bold ${item.style}`}>{item.count}</p>
             </div>
             </ScrollReveal>
@@ -158,7 +160,7 @@ export default function AdminInquiriesPage() {
 
         <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-col gap-4 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter inquiries">
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t("Filter inquiries")}>
               {filters.map((filter) => (
                 <button
                   key={filter.value}
@@ -172,20 +174,20 @@ export default function AdminInquiriesPage() {
                   }}
                   className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${status === filter.value ? "bg-blue-50 text-primary" : "text-slate-600 hover:bg-slate-50"}`}
                 >
-                  {filter.label}
+                  {t(filter.label)}
                 </button>
               ))}
             </div>
-            <p className="text-sm text-slate-500">{inbox?.pagination.total ?? 0} messages</p>
+            <p className="text-sm text-slate-500">{t("{count} messages", { count: inbox?.pagination.total ?? 0 })}</p>
           </div>
 
           {loading ? (
-            <div className="p-10 text-center text-sm text-slate-500">Loading messages…</div>
+            <div className="p-10 text-center text-sm text-slate-500">{t("Loading messages…")}</div>
           ) : !inbox?.inquiries.length ? (
             <div className="p-12 text-center">
               <Mail className="mx-auto h-8 w-8 text-slate-300" />
-              <h2 className="mt-3 font-semibold text-slate-900">No messages here yet</h2>
-              <p className="mt-1 text-sm text-slate-500">New contact form submissions will appear in this inbox.</p>
+              <h2 className="mt-3 font-semibold text-slate-900">{t("No messages here yet")}</h2>
+              <p className="mt-1 text-sm text-slate-500">{t("New contact form submissions will appear in this inbox.")}</p>
             </div>
           ) : (
             <div className="divide-y divide-slate-100">
@@ -197,7 +199,7 @@ export default function AdminInquiriesPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <h2 className="text-base font-bold text-slate-900">{inquiry.subject}</h2>
                         <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${inquiry.status === "new" ? "bg-blue-50 text-blue-700" : "bg-emerald-50 text-emerald-700"}`}>
-                          {inquiry.status === "new" ? "New" : "Resolved"}
+                          {t(inquiry.status === "new" ? "New" : "Resolved")}
                         </span>
                       </div>
                       <p className="mt-2 text-sm text-slate-600">
@@ -216,7 +218,7 @@ export default function AdminInquiriesPage() {
                     </div>
                     <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:gap-3">
                       <time className="text-xs text-slate-500">
-                        {inquiry.createdAt ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(inquiry.createdAt)) : "Date unavailable"}
+                        {inquiry.createdAt ? formatDate(inquiry.createdAt, { dateStyle: "medium", timeStyle: "short" }) : t("Date unavailable")}
                       </time>
                       <button
                         type="button"
@@ -225,7 +227,7 @@ export default function AdminInquiriesPage() {
                         className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition disabled:opacity-60 ${inquiry.status === "new" ? "bg-emerald-600 text-white hover:bg-emerald-700" : "border border-slate-200 text-slate-700 hover:bg-slate-50"}`}
                       >
                         <Check className="h-4 w-4" />
-                        {updatingId === inquiry.id ? "Saving…" : inquiry.status === "new" ? "Mark resolved" : "Reopen"}
+                        {updatingId === inquiry.id ? t("Saving…") : inquiry.status === "new" ? t("Mark resolved") : t("Reopen")}
                       </button>
                     </div>
                   </div>
@@ -237,12 +239,12 @@ export default function AdminInquiriesPage() {
           )}
 
           <footer className="flex items-center justify-between border-t border-slate-200 px-5 py-4 sm:px-6">
-            <p className="text-sm text-slate-500">Page {page} of {pageCount}</p>
+            <p className="text-sm text-slate-500">{t("Page {page} of {pages}", { page, pages: pageCount })}</p>
             <div className="flex gap-2">
-              <button type="button" disabled={page <= 1 || loading} onClick={() => { setError(""); setLoading(true); setPage((current) => current - 1); }} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40" aria-label="Previous page">
+              <button type="button" disabled={page <= 1 || loading} onClick={() => { setError(""); setLoading(true); setPage((current) => current - 1); }} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40" aria-label={t("Previous page")}>
                 <ChevronLeft className="h-4 w-4" />
               </button>
-              <button type="button" disabled={page >= pageCount || loading} onClick={() => { setError(""); setLoading(true); setPage((current) => current + 1); }} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40" aria-label="Next page">
+              <button type="button" disabled={page >= pageCount || loading} onClick={() => { setError(""); setLoading(true); setPage((current) => current + 1); }} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40" aria-label={t("Next page")}>
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>

@@ -6,13 +6,13 @@ import { Clinic } from "../models/Clinic";
 import { Doctor } from "../models/Doctor";
 import { Token } from "../models/Token";
 import { indiaDateOffset } from "../utils/indiaDate";
+import { getOpdScheduleStatus } from "../utils/opdSchedule";
 
 export const doctorRoutes = Router();
 
 type DoctorSearchFilter = {
   listingStatus: "published";
   specialty?: string;
-  isOpen?: boolean;
   consultationFee?: { $gte?: number; $lte?: number };
   clinicId?: { $in: Types.ObjectId[] };
   $or?: Array<{ name?: RegExp; specialty?: RegExp; clinicId?: { $in: Types.ObjectId[] } }>;
@@ -54,11 +54,13 @@ doctorRoutes.get("/:doctorId", async (request, response) => {
     Clinic.findById(doctor.clinicId).select("clinicName address city state pincode").lean(),
     Token.findOne({
       doctorId: doctor._id,
+      clinicId: doctor.clinicId,
       appointmentDate: indiaDateOffset(0),
       status: "serving",
     }).sort({ tokenNumber: 1 }).lean(),
     Token.countDocuments({
       doctorId: doctor._id,
+      clinicId: doctor.clinicId,
       appointmentDate: indiaDateOffset(0),
       status: "waiting",
     }),
@@ -70,18 +72,25 @@ doctorRoutes.get("/:doctorId", async (request, response) => {
       id: String(doctor._id),
       name: doctor.name,
       specialty: doctor.specialty ?? "",
+      qualification: doctor.qualification ?? null,
+      yearsExperience: doctor.yearsExperience ?? null,
+      competencies: doctor.competencies ?? [],
       profileImageUrl: doctor.profileImageUrl ?? null,
+      clinicId: doctor.clinicId ? String(doctor.clinicId) : null,
       clinic: clinic?.clinicName ?? "",
       clinicAddress: [clinic?.address, clinic?.city, clinic?.state, clinic?.pincode].filter(Boolean).join(", "),
       city: clinic?.city ?? "",
       timings: doctor.timings ?? "",
+      workingDays: doctor.workingDays ?? null,
+      opdSessions: doctor.opdSessions ?? null,
       fee: doctor.consultationFee ?? null,
-      open: doctor.isOpen,
+      open: getOpdScheduleStatus(doctor) === "open",
       verified: doctor.verified,
       queue: {
         appointmentDate: indiaDateOffset(0),
         status: servingToken ? "serving" : waitingCount > 0 ? "waiting" : "no-patients",
         servingToken: servingToken ? `A-${String(servingToken.tokenNumber).padStart(3, "0")}` : null,
+        servingTokenNumber: servingToken?.tokenNumber ?? null,
         waitingCount,
       },
     },
@@ -96,7 +105,6 @@ doctorRoutes.get("/", async (request, response) => {
   const filter: DoctorSearchFilter = { listingStatus: "published" };
 
   if (specialty) filter.specialty = specialty;
-  if (availability === "available") filter.isOpen = true;
   if (minFee !== undefined || maxFee !== undefined) {
     const feeFilter: { $gte?: number; $lte?: number } = {};
     if (minFee !== undefined) feeFilter.$gte = minFee;
@@ -130,10 +138,19 @@ doctorRoutes.get("/", async (request, response) => {
   }
   if (city) filter.clinicId = { $in: cityClinicIds };
 
-  const [doctors, total] = await Promise.all([
-    Doctor.find(filter).sort({ name: 1 }).skip((page - 1) * limit).limit(limit).lean(),
-    Doctor.countDocuments(filter),
-  ]);
+  let doctors;
+  let total: number;
+  if (availability === "available") {
+    const availableDoctors = (await Doctor.find(filter).sort({ name: 1 }).lean())
+      .filter((doctor) => getOpdScheduleStatus(doctor) === "open");
+    total = availableDoctors.length;
+    doctors = availableDoctors.slice((page - 1) * limit, page * limit);
+  } else {
+    [doctors, total] = await Promise.all([
+      Doctor.find(filter).sort({ name: 1 }).skip((page - 1) * limit).limit(limit).lean(),
+      Doctor.countDocuments(filter),
+    ]);
+  }
   const doctorClinicIds = doctors.flatMap((doctor) => doctor.clinicId ? [doctor.clinicId] : []);
   const clinics = await Clinic.find({ _id: { $in: doctorClinicIds } }).select("clinicName city").lean();
   const clinicById = new Map(clinics.map((clinic) => [String(clinic._id), clinic]));
@@ -146,12 +163,18 @@ doctorRoutes.get("/", async (request, response) => {
         id: String(doctor._id),
         name: doctor.name,
         specialty: doctor.specialty,
+        qualification: doctor.qualification ?? null,
+        yearsExperience: doctor.yearsExperience ?? null,
+        competencies: doctor.competencies ?? [],
         profileImageUrl: doctor.profileImageUrl ?? null,
+        clinicId: doctor.clinicId ? String(doctor.clinicId) : null,
         clinic: clinic?.clinicName ?? "",
         city: clinic?.city ?? "",
         timings: doctor.timings ?? "",
+        workingDays: doctor.workingDays ?? null,
+        opdSessions: doctor.opdSessions ?? null,
         fee: doctor.consultationFee ?? null,
-        open: doctor.isOpen,
+        open: getOpdScheduleStatus(doctor) === "open",
         verified: doctor.verified,
       };
     }),

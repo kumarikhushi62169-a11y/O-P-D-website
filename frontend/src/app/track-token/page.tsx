@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { io } from "socket.io-client";
 import { API_BASE_URL, apiRequest } from "@/lib/api";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 type TokenDetails = {
   doctorId: string;
@@ -25,6 +26,7 @@ type TokenUpdate = Pick<
 >;
 
 function TrackTokenLookup() {
+  const { t } = useLanguage();
   const searchParams = useSearchParams();
   const initialReference = searchParams.get("reference") ?? "";
   const [reference, setReference] = useState(initialReference);
@@ -36,7 +38,7 @@ function TrackTokenLookup() {
   const loadToken = useCallback(async (value: string): Promise<void> => {
     const normalizedReference = value.trim().toUpperCase();
     if (!normalizedReference) {
-      setError("Enter your booking reference.");
+      setError(t("Enter your booking reference."));
       return;
     }
 
@@ -48,11 +50,11 @@ function TrackTokenLookup() {
       setReference(normalizedReference);
     } catch (requestError) {
       setToken(null);
-      setError(requestError instanceof Error ? requestError.message : "Could not load token status.");
+      setError(requestError instanceof Error ? t(requestError.message) : t("Could not load token status."));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (!initialReference) return;
@@ -123,9 +125,9 @@ function TrackTokenLookup() {
     <section className="mx-auto max-w-xl px-4 py-16">
       <ScrollReveal>
       <form onSubmit={submitLookup} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-        <h1 className="text-2xl font-bold text-slate-900">Track My Token</h1>
-        <p className="mt-2 text-sm text-slate-500">Enter the booking reference shown after you book your token.</p>
-        <label className="mt-6 block text-sm font-semibold text-slate-700">Booking Reference
+        <h1 className="text-2xl font-bold text-slate-900">{t("Track My Token")}</h1>
+        <p className="mt-2 text-sm text-slate-500">{t("Enter the booking reference shown after you book your token.")}</p>
+        <label className="mt-6 block text-sm font-semibold text-slate-700">{t("Booking Reference")}
           <input
             name="reference"
             required
@@ -138,7 +140,7 @@ function TrackTokenLookup() {
         </label>
         {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         <button type="submit" disabled={loading} className="mt-5 h-12 w-full rounded-lg bg-primary font-semibold text-white disabled:opacity-60">
-          {loading ? "Checking…" : "Track Queue"}
+          {loading ? t("Checking…") : t("Track Queue")}
         </button>
       </form>
       </ScrollReveal>
@@ -148,21 +150,21 @@ function TrackTokenLookup() {
         <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-live="polite">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold text-slate-500">Your OPD token</p>
+              <p className="text-sm font-semibold text-slate-500">{t("Your OPD token")}</p>
               <p className="mt-1 text-3xl font-bold text-primary">{token.tokenLabel}</p>
             </div>
-            <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold capitalize text-blue-700">{token.status}</span>
+            <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold capitalize text-blue-700">{t(token.status)}</span>
           </div>
           <dl className="mt-5 grid gap-3 text-sm text-slate-600">
-            <div className="flex justify-between gap-4"><dt className="shrink-0">Doctor</dt><dd className="min-w-0 break-words text-right font-medium text-slate-900">{token.doctorName}</dd></div>
-            <div className="flex justify-between gap-4"><dt className="shrink-0">Clinic</dt><dd className="min-w-0 break-words text-right font-medium text-slate-900">{token.clinicName}</dd></div>
-            <div className="flex justify-between gap-4"><dt className="shrink-0">Appointment date</dt><dd className="min-w-0 break-words text-right font-medium text-slate-900">{token.appointmentDate}</dd></div>
-            <div className="flex justify-between gap-4"><dt className="shrink-0">Queue position</dt><dd className="min-w-0 break-words font-medium text-slate-900">{token.queuePosition || "—"}</dd></div>
-            <div className="flex justify-between gap-4"><dt className="shrink-0">Estimated wait</dt><dd className="min-w-0 break-words font-medium text-slate-900">{token.status === "waiting" ? `${token.estimatedWaitMinutes} min` : "—"}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="shrink-0">{t("Doctor")}</dt><dd className="min-w-0 break-words text-right font-medium text-slate-900">{token.doctorName}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="shrink-0">{t("Clinic")}</dt><dd className="min-w-0 break-words text-right font-medium text-slate-900">{token.clinicName}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="shrink-0">{t("Appointment date")}</dt><dd className="min-w-0 break-words text-right font-medium text-slate-900">{token.appointmentDate}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="shrink-0">{t("Queue position")}</dt><dd className="min-w-0 break-words font-medium text-slate-900">{token.queuePosition || "—"}</dd></div>
+            <div className="flex justify-between gap-4"><dt className="shrink-0">{t("Estimated wait")}</dt><dd className="min-w-0 break-words font-medium text-slate-900">{token.status === "waiting" ? t("{minutes} min", { minutes: token.estimatedWaitMinutes }) : "—"}</dd></div>
           </dl>
           {token.status === "waiting" && (
             <button type="button" onClick={cancelBooking} disabled={cancelling} className="mt-6 h-11 w-full rounded-lg border border-red-200 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-60">
-              {cancelling ? "Cancelling…" : "Cancel Appointment"}
+              {cancelling ? t("Cancelling…") : t("Cancel Appointment")}
             </button>
           )}
         </article>
@@ -174,7 +176,7 @@ function TrackTokenLookup() {
 
 export default function TrackTokenPage() {
   return (
-    <Suspense fallback={<section className="mx-auto max-w-xl px-4 py-16 text-center text-slate-600">Loading token tracker…</section>}>
+    <Suspense fallback={null}>
       <TrackTokenLookup />
     </Suspense>
   );

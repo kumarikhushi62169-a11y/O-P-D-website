@@ -26,32 +26,45 @@ function readToken(request: Request): string | undefined {
   return authorization?.startsWith("Bearer ") ? authorization.slice("Bearer ".length) : undefined;
 }
 
-export function requireAuth(request: Request, _response: Response, next: NextFunction): void {
+export async function requireAuth(request: Request, _response: Response, next: NextFunction): Promise<void> {
   const token = readToken(request);
   if (!token) {
     next(new HttpError(401, "Please sign in to continue."));
     return;
   }
 
+  let decoded: string | JwtPayload;
   try {
-    const decoded = jwt.verify(token, env.jwtSecret);
-    if (
-      typeof decoded !== "object"
-      || decoded === null
-      || typeof (decoded as JwtPayload).sub !== "string"
-      || !["patient", "doctor", "admin"].includes(String((decoded as JwtPayload).role))
-    ) {
-      throw new HttpError(401, "Your session is invalid. Please sign in again.");
-    }
-
-    request.auth = {
-      userId: (decoded as JwtPayload).sub as string,
-      role: (decoded as JwtPayload).role as UserRole,
-    };
-    next();
+    decoded = jwt.verify(token, env.jwtSecret);
   } catch {
     next(new HttpError(401, "Your session is invalid or has expired. Please sign in again."));
+    return;
   }
+
+  if (
+    typeof decoded !== "object"
+    || decoded === null
+    || typeof decoded.sub !== "string"
+    || !["patient", "doctor", "admin"].includes(String(decoded.role))
+  ) {
+    next(new HttpError(401, "Your session is invalid. Please sign in again."));
+    return;
+  }
+
+  const userId = decoded.sub;
+  const tokenRole = decoded.role as UserRole;
+  const user = await User.findById(userId).select("role status").lean();
+  if (!user || user.status !== "active") {
+    next(new HttpError(401, "Your account is unavailable."));
+    return;
+  }
+  if (user.role !== tokenRole) {
+    next(new HttpError(401, "Your session is invalid. Please sign in again."));
+    return;
+  }
+
+  request.auth = { userId, role: user.role };
+  next();
 }
 
 export function requireRole(...roles: UserRole[]) {

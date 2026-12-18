@@ -8,6 +8,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import doctorRecords from "@/data/doctors.json";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { matchesWordPrefix } from "@/lib/search";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 const testimonials = [
   {
@@ -42,6 +43,7 @@ type DoctorSuggestion = {
 };
 
 export default function Home() {
+  const { t } = useLanguage();
   const router = useRouter();
   const [testimonial, setTestimonial] = useState(0);
   const [heroSlide, setHeroSlide] = useState(0);
@@ -102,32 +104,32 @@ export default function Home() {
           <div className="grid items-center gap-8 md:grid-cols-[1.1fr_0.9fr] md:gap-8">
             <div className="min-w-0">
               <ScrollReveal>
-                <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-[#E2F5F3] px-4 py-2 text-xs font-bold text-[#147A75] sm:text-sm"><CheckCircle2 className="h-4 w-4" />Your Health, Our Priority</p>
-                <h1 className="max-w-2xl text-[clamp(2rem,4.2vw,3.8rem)] leading-[1.02] font-extrabold tracking-[-0.045em] text-navy">Find Your Doctor.<br /><span className="text-primary">Skip the Waiting.</span></h1>
-                <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:mt-6 sm:text-lg">Book virtual tokens instantly. Skip the waiting room and track your position in real-time.</p>
+                <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-[#E2F5F3] px-4 py-2 text-xs font-bold text-[#147A75] sm:text-sm"><CheckCircle2 className="h-4 w-4" />{t("Your Health, Our Priority")}</p>
+                <h1 className="max-w-2xl text-[clamp(2rem,4.2vw,3.8rem)] leading-[1.02] font-extrabold tracking-[-0.045em] text-navy">{t("Find Your Doctor.")}<br /><span className="text-primary">{t("Skip the Waiting.")}</span></h1>
+                <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:mt-6 sm:text-lg">{t("Book virtual tokens instantly. Skip the waiting room and track your position in real-time.")}</p>
               </ScrollReveal>
               <div className="relative mt-7 w-full min-w-0 sm:mt-9">
                 <ScrollReveal className="w-full min-w-0" delay={120}>
                   <form onSubmit={submitDoctorSearch} className="grid min-h-[76px] w-full min-w-0 grid-cols-1 overflow-hidden rounded-2xl border border-blue-100 bg-white p-2 shadow-[0_16px_38px_rgba(23,87,172,0.13)] transition-colors focus-within:border-blue-300 sm:grid-cols-[minmax(120px,150px)_minmax(0,1fr)] md:grid-cols-[150px_minmax(0,1fr)_165px] md:p-0">
                     <label className="flex min-h-[48px] min-w-0 items-center gap-2 rounded-t-xl border-b border-slate-200 bg-[#F8FBFF] px-3 sm:rounded-t-none sm:border-b-0 sm:border-r sm:px-4 md:h-full md:rounded-l-2xl md:border-r">
                       <MapPin className="h-5 w-5 shrink-0 text-primary" />
-                      <span className="sr-only">Select city</span>
-                      <select name="city" aria-label="Select city" value={city} onChange={(event) => setCity(event.target.value)} className="w-full min-w-0 appearance-auto bg-transparent text-sm font-bold text-[#17447f] outline-none sm:text-base">
-                        <option value="">All cities</option>
+                      <span className="sr-only">{t("Select city")}</span>
+                      <select name="city" aria-label={t("Select city")} value={city} onChange={(event) => setCity(event.target.value)} className="w-full min-w-0 appearance-auto bg-transparent text-sm font-bold text-[#17447f] outline-none sm:text-base">
+                        <option value="">{t("All cities")}</option>
                         <option value="Agra">Agra</option>
                         {cities.filter((item) => item !== "Agra").map((item) => <option key={item} value={item}>{item}</option>)}
                       </select>
                     </label>
                     <label className="relative z-20 flex min-h-[56px] min-w-0 items-center gap-3 border-b border-slate-200 bg-white px-3 sm:border-b-0 sm:px-4 md:border-r">
                       <Search className="h-5 w-5 shrink-0 text-[#8ba4c4]" />
-                      <span className="sr-only">Search doctors</span>
-                      <input name="q" value={query} onChange={(event) => updateSearchQuery(event.target.value)} aria-label="Search doctors" autoComplete="off" className="w-full min-w-0 text-sm text-slate-700 outline-none placeholder:text-slate-400 sm:text-base" placeholder="Doctor, clinic, or specialty..." />
+                      <span className="sr-only">{t("Search doctors")}</span>
+                      <input name="q" value={query} onChange={(event) => updateSearchQuery(event.target.value)} aria-label={t("Search doctors")} autoComplete="off" className="w-full min-w-0 text-sm text-slate-700 outline-none placeholder:text-slate-400 sm:text-base" placeholder={t("Doctor, clinic, or specialty...")} />
                     </label>
-                    <button className="flex min-h-[46px] min-w-0 items-center justify-center gap-2 rounded-xl bg-primary px-3 text-xs font-bold text-white transition-colors hover:bg-blue-700 focus-visible:bg-blue-700 sm:col-span-2 sm:text-sm md:col-span-1 md:h-full md:rounded-l-none md:rounded-r-2xl" type="submit">Search Doctor <ArrowRight className="h-4 w-4 shrink-0" /></button>
+                    <button className="flex min-h-[46px] min-w-0 items-center justify-center gap-2 rounded-xl bg-primary px-3 text-xs font-bold text-white transition-colors hover:bg-blue-700 focus-visible:bg-blue-700 sm:col-span-2 sm:text-sm md:col-span-1 md:h-full md:rounded-l-none md:rounded-r-2xl" type="submit">{t("Search Doctor")} <ArrowRight className="h-4 w-4 shrink-0" /></button>
                   </form>
                 </ScrollReveal>
                 {suggestions.length > 0 && (
-                  <ul className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-xl" aria-label="Matching doctors">
+                  <ul className="absolute left-0 right-0 top-[calc(100%+8px)] z-30 overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-xl" aria-label={t("Matching doctors")}>
                     {suggestions.map((doctor) => (
                       <li key={doctor.id}>
                         <Link href={doctorResultsHref(doctor.name)} className="block border-b border-slate-100 px-5 py-3 last:border-0 hover:bg-blue-50">
@@ -139,7 +141,7 @@ export default function Home() {
                   </ul>
                 )}
               </div>
-              <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-slate-600"><span className="text-primary">Instant booking</span><span className="text-slate-300">•</span><span className="text-primary">Live tracking</span></p>
+              <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold text-slate-600"><span className="text-primary">{t("Instant booking")}</span><span className="text-slate-300">•</span><span className="text-primary">{t("Live tracking")}</span></p>
             </div>
               <ScrollReveal className="relative mx-auto w-[95%] max-w-[600px] lg:max-w-none" delay={160}>
                 <div role="region" aria-roledescription="carousel" aria-label="Healthcare images" className="w-full">
@@ -161,11 +163,11 @@ export default function Home() {
                     </div>
                     <div className="absolute right-3 top-[2%] z-10 flex -translate-y-1/2 items-center gap-3 rounded-2xl bg-white px-3 py-2.5 shadow-lg sm:right-5 sm:gap-4 sm:px-4 sm:py-3">
                       <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-100 text-primary sm:h-12 sm:w-12"><UsersRound className="h-5 w-5 sm:h-6 sm:w-6" /></span>
-                      <span><strong className="block text-lg leading-tight text-slate-950 sm:text-xl">100K+</strong><span className="text-xs text-slate-500 sm:text-sm">Happy Patients</span></span>
+                      <span><strong className="block text-lg leading-tight text-slate-950 sm:text-xl">100K+</strong><span className="text-xs text-slate-500 sm:text-sm">{t("Happy Patients")}</span></span>
                     </div>
                     <div className="absolute bottom-3 left-3 z-10 flex translate-y-[65%] items-center gap-3 rounded-2xl bg-white px-3 py-2.5 shadow-lg sm:bottom-5 sm:left-5 sm:gap-4 sm:px-4 sm:py-3">
                       <span className="grid h-10 w-10 place-items-center rounded-xl bg-blue-100 text-primary sm:h-12 sm:w-12"><Stethoscope className="h-5 w-5 sm:h-6 sm:w-6" /></span>
-                      <span><strong className="block text-lg leading-tight text-slate-950 sm:text-xl">25+</strong><span className="text-xs text-slate-500 sm:text-sm">Specialist Doctors</span></span>
+                      <span><strong className="block text-lg leading-tight text-slate-950 sm:text-xl">25+</strong><span className="text-xs text-slate-500 sm:text-sm">{t("Specialist Doctors")}</span></span>
                     </div>
                   </div>
                   <div className="mt-4 flex items-center justify-center gap-4">
@@ -220,8 +222,8 @@ export default function Home() {
       <section className="bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ScrollReveal className="mx-auto max-w-2xl text-center">
-            <h2 className="text-[clamp(1.75rem,5vw,2.375rem)] leading-tight font-bold text-slate-900">How It Works</h2>
-            <p className="mt-4 text-base text-slate-600 sm:text-xl">Get your virtual token in 3 simple steps</p>
+            <h2 className="text-[clamp(1.75rem,5vw,2.375rem)] leading-tight font-bold text-slate-900">{t("How It Works")}</h2>
+            <p className="mt-4 text-base text-slate-600 sm:text-xl">{t("Get your virtual token in 3 simple steps")}</p>
           </ScrollReveal>
           <div className="mt-10 grid gap-5 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {[
@@ -234,9 +236,9 @@ export default function Home() {
                   <span className="grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-primary"><span className="text-sm font-extrabold">{index + 1}</span></span>
                   <h3 className="mt-5 flex items-center gap-2 text-lg font-bold text-navy">
                     {index === 0 ? <Search className="h-5 w-5 text-primary" /> : index === 1 ? <ClipboardCheck className="h-5 w-5 text-teal" /> : <Eye className="h-5 w-5 text-primary" />}
-                    {String(title)}
+                    {t(String(title))}
                   </h3>
-                  <p className="mt-3 text-sm leading-6 text-slate-600">{String(text)}</p>
+                  <p className="mt-3 text-sm leading-6 text-slate-600">{t(String(text))}</p>
                 </article>
               </ScrollReveal>
             ))}
@@ -247,9 +249,9 @@ export default function Home() {
       <section className="bg-[#F8FAFC] py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <ScrollReveal className="text-center">
-            <p className="text-sm font-semibold text-primary">Testimonials</p>
-            <h2 className="mt-2 text-3xl font-bold text-slate-900">What Doctors Say</h2>
-            <p className="mt-3 text-slate-600">See why doctors trust MKite to manage their OPD and serve patients better.</p>
+            <p className="text-sm font-semibold text-primary">{t("Testimonials")}</p>
+            <h2 className="mt-2 text-3xl font-bold text-slate-900">{t("What Doctors Say")}</h2>
+            <p className="mt-3 text-slate-600">{t("See why doctors trust MKite to manage their OPD and serve patients better.")}</p>
           </ScrollReveal>
           <div className="relative mt-8 px-8 sm:px-14">
             <ScrollReveal className="rounded-2xl border border-slate-200 bg-white px-6 py-8 text-left shadow-[0_12px_28px_rgba(15,23,42,0.12)] sm:min-h-[330px] sm:px-14 sm:py-10">

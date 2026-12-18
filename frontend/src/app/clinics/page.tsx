@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { apiRequest } from "@/lib/api";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 type ClinicSummary = {
   id: string;
@@ -17,6 +18,7 @@ type ClinicSummary = {
 };
 
 export default function ClinicsPage() {
+  const { t } = useLanguage();
   const [clinics, setClinics] = useState<ClinicSummary[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -40,9 +42,9 @@ export default function ClinicsPage() {
       <section className="w-full overflow-hidden bg-light-blue">
         <div className="mx-auto grid max-w-7xl overflow-hidden md:min-h-[clamp(300px,31vw,400px)] md:grid-cols-[0.88fr_1.12fr]">
           <div className="relative z-10 flex flex-col items-start justify-center px-5 pt-8 pb-5 sm:px-8 sm:pt-10 md:py-10 md:pl-10 lg:pl-16">
-            <h1 className="text-[clamp(2rem,4vw,3rem)] leading-[1.02] font-extrabold tracking-[-0.04em] text-navy">Clinics</h1>
+            <h1 className="text-[clamp(2rem,4vw,3rem)] leading-[1.02] font-extrabold tracking-[-0.04em] text-navy">{t("Clinics")}</h1>
             <p className="mt-4 max-w-[470px] text-[15px] leading-[1.5] text-slate-700 sm:text-base">
-              Clinic listings synchronized from the clinic records.
+              {t("Clinic listings synchronized from the clinic records.")}
             </p>
           </div>
           <div className="relative min-h-[220px] sm:min-h-[270px] md:min-h-[clamp(300px,31vw,400px)]">
@@ -65,10 +67,10 @@ export default function ClinicsPage() {
       </section>
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-        {loading && <p role="status" className="text-sm text-slate-600">Loading clinics…</p>}
+        {loading && <p role="status" className="text-sm text-slate-600">{t("Loading clinics…")}</p>}
         {!loading && !error && clinics.length === 0 && (
           <div className="grid min-h-64 place-items-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
-            <p className="font-semibold text-slate-700">No clinic data has been added yet.</p>
+            <p className="font-semibold text-slate-700">{t("No clinic data has been added yet.")}</p>
           </div>
         )}
         {!loading && clinics.length > 0 && (
@@ -78,7 +80,7 @@ export default function ClinicsPage() {
                 <article className="h-full break-words rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                   <h2 className="text-lg font-bold text-slate-900">{clinic.name}</h2>
                   <p className="mt-2 text-sm text-slate-600">{[clinic.address, clinic.city, clinic.state, clinic.pincode].filter(Boolean).join(", ")}</p>
-                  <p className="mt-4 text-sm font-medium text-slate-700">{clinic.doctorCount} listed {clinic.doctorCount === 1 ? "doctor" : "doctors"}</p>
+                  <p className="mt-4 text-sm font-medium text-slate-700">{clinic.doctorCount} {t(clinic.doctorCount === 1 ? "doctor listed" : "doctors listed")}</p>
                 </article>
               </ScrollReveal>
             ))}

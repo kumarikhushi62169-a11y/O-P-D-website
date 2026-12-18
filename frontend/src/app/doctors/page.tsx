@@ -9,6 +9,8 @@ import { apiRequest } from "@/lib/api";
 import doctorRecords from "@/data/doctors.json";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { matchesWordPrefix } from "@/lib/search";
+import { getOpdScheduleStatus } from "@/lib/opdSchedule";
+import { useLanguage } from "@/i18n/LanguageProvider";
 
 type Doctor = {
   id: string;
@@ -18,6 +20,8 @@ type Doctor = {
   clinic: string;
   city: string;
   timings: string;
+  workingDays?: number[] | null;
+  opdSessions?: { startTime: string; endTime: string }[] | null;
   fee: number | null;
   open: boolean;
   verified: boolean;
@@ -66,6 +70,7 @@ function DoctorAvatar({ doctor, loadEagerly = false }: { doctor: Doctor; loadEag
 }
 
 function DoctorsSearch() {
+  const { t } = useLanguage();
   const searchParams = useSearchParams();
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [city, setCity] = useState(searchParams.get("city") ?? "");
@@ -73,10 +78,16 @@ function DoctorsSearch() {
   const [specialty, setSpecialty] = useState("");
   const [availability, setAvailability] = useState("");
   const [priceRange, setPriceRange] = useState("");
+  const [now, setNow] = useState(() => new Date());
   const [bookingDoctor, setBookingDoctor] = useState<Doctor | null>(null);
   const [bookingResult, setBookingResult] = useState<BookingResult | null>(null);
   const [bookingError, setBookingError] = useState("");
   const [bookingSubmitting, setBookingSubmitting] = useState(false);
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => setNow(new Date()), 30000);
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -127,7 +138,7 @@ function DoctorsSearch() {
       });
       setBookingResult(data);
     } catch (error) {
-      setBookingError(error instanceof Error ? error.message : "Could not create the booking.");
+      setBookingError(error instanceof Error ? t(error.message) : t("Could not create the booking."));
     } finally {
       setBookingSubmitting(false);
     }
@@ -151,9 +162,10 @@ function DoctorsSearch() {
     .sort((left, right) => left.localeCompare(right));
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const filteredDoctors = doctors.filter((doctor) => {
+    const scheduleStatus = getOpdScheduleStatus(doctor, now ?? new Date());
     if (city && doctor.city.toLocaleLowerCase() !== city.toLocaleLowerCase()) return false;
     if (specialty && doctor.specialty !== specialty) return false;
-    if (availability === "available" && !doctor.open) return false;
+    if (availability === "available" && scheduleStatus !== "open") return false;
     if (priceRange === "under-500" && (doctor.fee === null || doctor.fee >= 500)) return false;
     if (priceRange === "500-1000" && (doctor.fee === null || doctor.fee < 500 || doctor.fee > 1000)) return false;
     if (priceRange === "over-1000" && (doctor.fee === null || doctor.fee <= 1000)) return false;
@@ -169,15 +181,15 @@ function DoctorsSearch() {
           <div className="flex min-w-0 flex-col items-start justify-center bg-transparent px-6 py-8 sm:px-9 sm:py-10 md:px-0 md:pl-[5%] lg:pl-[10%] lg:pr-12">
             <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-primary shadow-sm">
               <CircleCheck className="h-4 w-4" />
-              Our Specialists
+              {t("Our Specialists")}
             </p>
             <h1 className="mt-4 max-w-xl text-[clamp(2.5rem,4.2vw,3.5rem)] leading-[1.04] font-extrabold tracking-[-0.035em] text-navy">
-              Find the right
+              {t("Find the right")}
               <br />
-              <span className="text-primary">specialist</span>
+              <span className="text-primary">{t("specialist")}</span>
             </h1>
             <p className="mt-4 max-w-[460px] text-base leading-relaxed text-slate-600 sm:text-xl">
-              Choose from our experienced doctors and book your OPD token instantly.
+              {t("Choose from our experienced doctors and book your OPD token instantly.")}
             </p>
           </div>
           <div className="relative mx-auto aspect-[5/3] w-full max-w-[700px] overflow-hidden bg-transparent">
@@ -198,42 +210,42 @@ function DoctorsSearch() {
       <section className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <form className="mt-8 grid gap-2.5 rounded-2xl border border-blue-100 bg-white p-3 shadow-[0_12px_30px_rgba(15,60,120,0.1)] sm:grid-cols-[minmax(0,1fr)_170px_auto] sm:gap-3 sm:p-4" onSubmit={(event) => event.preventDefault()}>
           <label className="relative block min-w-0">
-            <span className="sr-only">Search doctors</span>
+            <span className="sr-only">{t("Search doctors")}</span>
             <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               name="q"
               type="search"
-              aria-label="Search doctors"
+              aria-label={t("Search doctors")}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               className="h-12 w-full min-w-0 rounded-lg border border-slate-200 bg-white pl-10 pr-3 text-base text-slate-700 outline-none transition focus:border-blue-300 focus:ring-2 focus:ring-blue-100"
-              placeholder="Search doctor, specialty or clinic..."
+              placeholder={t("Search doctor, specialty or clinic...")}
             />
           </label>
           <label className="min-w-0">
-            <span className="sr-only">Select city</span>
+            <span className="sr-only">{t("Select city")}</span>
             <select
               name="city"
-              aria-label="Select city"
+              aria-label={t("Select city")}
               value={city}
               onChange={(event) => setCity(event.target.value)}
               className="h-12 w-full rounded-lg border border-slate-200 bg-white px-3 text-base text-slate-700 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100"
             >
-              <option value="">All cities</option>
+              <option value="">{t("All cities")}</option>
               {cities.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
           </label>
           <button type="submit" className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-base font-semibold text-white transition hover:bg-[#0757B7] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
-            Search <Search className="h-4 w-4" />
+            {t("Search")} <Search className="h-4 w-4" />
           </button>
         </form>
       </section>
 
       <section className="mx-auto grid w-full max-w-7xl grid-cols-1 items-start gap-5 px-4 pb-12 pt-6 sm:px-6 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-6 lg:px-8 lg:pt-8">
         <aside className="h-fit rounded-2xl border border-blue-100 bg-white p-4 shadow-[0_8px_24px_rgba(15,60,120,0.05)] sm:p-5">
-          <h2 className="text-lg font-bold text-navy">Filter Doctors</h2>
+          <h2 className="text-lg font-bold text-navy">{t("Filter Doctors")}</h2>
           <fieldset className="mt-4 border-t border-slate-100 pt-4">
-            <legend className="text-[17px] font-semibold text-slate-800">Specialization</legend>
+            <legend className="text-[17px] font-semibold text-slate-800">{t("Specialization")}</legend>
             <div className="mt-2 space-y-2">
               {specialties.map((item) => (
                 <label key={item} className="flex cursor-pointer items-start gap-2 text-[15px] leading-5 text-slate-600">
@@ -249,7 +261,7 @@ function DoctorsSearch() {
             </div>
           </fieldset>
           <fieldset className="mt-4 border-t border-slate-100 pt-4">
-            <legend className="text-[17px] font-semibold text-slate-800">Availability</legend>
+            <legend className="text-[17px] font-semibold text-slate-800">{t("Availability")}</legend>
             <label className="mt-2 flex cursor-pointer items-center gap-2 text-[15px] text-slate-600">
               <input
                 type="checkbox"
@@ -257,11 +269,11 @@ function DoctorsSearch() {
                 onChange={(event) => setAvailability(event.target.checked ? "available" : "")}
                 className="h-4 w-4 accent-[#0866D5]"
               />
-              Available today
+              {t("Available today")}
             </label>
           </fieldset>
           <fieldset className="mt-4 border-t border-slate-100 pt-4">
-            <legend className="text-[17px] font-semibold text-slate-800">Consultation Fee</legend>
+            <legend className="text-[17px] font-semibold text-slate-800">{t("Consultation Fee")}</legend>
             <div className="mt-2 space-y-2">
               {[
                 ["under-500", "Under ₹500"],
@@ -275,7 +287,7 @@ function DoctorsSearch() {
                     onChange={(event) => setPriceRange(event.target.checked ? value : "")}
                     className="h-4 w-4 accent-[#0866D5]"
                   />
-                  {label}
+                  {t(label)}
                 </label>
               ))}
             </div>
@@ -284,24 +296,39 @@ function DoctorsSearch() {
 
         <div className="min-w-0">
           <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
-          {filteredDoctors.map((doctor, index) => (
+          {filteredDoctors.map((doctor, index) => {
+            const scheduleStatus = getOpdScheduleStatus(doctor, now);
+            const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+            const timings = scheduleStatus !== "unavailable" && doctor.workingDays?.length && doctor.opdSessions?.length
+              ? `${doctor.workingDays.map((day) => t(dayNames[day])).join(", ")} · ${doctor.opdSessions.map((session) => `${session.startTime}-${session.endTime}`).join(", ")}`
+              : doctor.timings || t("Schedule Unavailable");
+            return (
             <ScrollReveal key={doctor.id} className="h-full" delay={(index % 4) * 70}>
-              <article className="flex h-full min-h-[236px] min-w-0 flex-col rounded-2xl border border-blue-100 bg-white p-3 shadow-[0_8px_24px_rgba(15,60,120,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_14px_30px_rgba(15,60,120,0.1)] sm:p-4">
+              <article className="relative flex h-full min-h-[236px] min-w-0 cursor-pointer flex-col rounded-2xl border border-blue-100 bg-white p-3 shadow-[0_8px_24px_rgba(15,60,120,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_14px_30px_rgba(15,60,120,0.1)] sm:p-4">
+                <Link
+                  href={`/doctors/${doctor.id}`}
+                  className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                  aria-label={t("View profile for {name}", { name: doctor.name })}
+                />
                 <div className="flex min-w-0 flex-1 items-start gap-3">
                   <DoctorAvatar doctor={doctor} loadEagerly={index < 6} />
                   <div className="min-w-0 flex-1">
                     <h3 className="flex min-w-0 items-center gap-1 truncate text-[17px] font-bold leading-tight text-navy">
                       <span className="truncate">{doctor.name}</span>
-                      {doctor.verified && <CircleCheck aria-label="Verified doctor" className="h-4 w-4 shrink-0 text-emerald-500" />}
+                      {doctor.verified && <CircleCheck aria-label={t("Verified doctor")} className="h-4 w-4 shrink-0 text-emerald-500" />}
                     </h3>
                     <p className="mt-1 truncate text-sm font-medium text-slate-600 sm:text-base">{doctor.specialty}</p>
                     <p className="mt-2 text-sm font-semibold text-slate-800">
-                      {doctor.fee === null ? "Fee not listed" : `₹${doctor.fee} Consultation`}
+                      {doctor.fee === null ? t("Fee not listed") : t("₹{fee} Consultation", { fee: doctor.fee })}
                     </p>
                     <p className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${
-                      doctor.open ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"
+                      scheduleStatus === "open" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"
                     }`}>
-                      {doctor.open ? "Available Today" : "Currently Closed"}
+                      {scheduleStatus === "open"
+                        ? t("LIVE / OPEN")
+                        : scheduleStatus === "closed"
+                          ? t("Closed")
+                          : t("Schedule Unavailable")}
                     </p>
                     <p className="mt-2 flex min-w-0 items-center gap-1 text-xs leading-5 text-slate-600">
                       <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
@@ -309,35 +336,32 @@ function DoctorsSearch() {
                     </p>
                     <p className="mt-1 flex items-center gap-1 text-xs leading-5 text-slate-600">
                       <Clock3 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                      {doctor.timings}
+                      {timings}
                     </p>
                   </div>
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-2">
-                  <Link
-                    href={`/doctors/${doctor.id}`}
-                    className="inline-flex min-h-11 items-center justify-center rounded-lg border border-blue-200 bg-white px-2 text-sm font-semibold text-primary transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-300"
-                    aria-label={`View profile for ${doctor.name}`}
-                  >
-                    View Profile
-                  </Link>
+                  <span className="inline-flex min-h-11 items-center justify-center rounded-lg border border-blue-200 bg-white px-2 text-sm font-semibold text-primary transition hover:bg-blue-50">
+                    {t("View Profile")}
+                  </span>
                   <button
                     type="button"
+                    className="relative z-20 inline-flex min-h-11 items-center justify-center gap-1 rounded-lg bg-primary px-2 text-sm font-semibold text-white transition hover:bg-[#0757B7] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                     onClick={() => {
                       setBookingDoctor(doctor);
                       setBookingResult(null);
                       setBookingError("");
                     }}
-                    className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg bg-primary px-2 text-sm font-semibold text-white transition hover:bg-[#0757B7] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                   >
-                    Book Token <ArrowRight className="h-4 w-4" />
+                    {t("Book Token")} <ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
               </article>
             </ScrollReveal>
-          ))}
+          );
+          })}
           {filteredDoctors.length === 0 && (
-            <p className="col-span-full rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">No doctors match these filters.</p>
+            <p className="col-span-full rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">{t("No doctors match these filters.")}</p>
           )}
           </div>
         </div>
@@ -346,54 +370,54 @@ function DoctorsSearch() {
       {bookingDoctor && (
         <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/50 p-4" role="presentation" onClick={() => { if (!bookingSubmitting) setBookingDoctor(null); }}>
           <div role="dialog" aria-modal="true" aria-labelledby="booking-title" className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl sm:p-8" onClick={(event) => event.stopPropagation()}>
-            <button type="button" aria-label="Close booking form" disabled={bookingSubmitting} onClick={() => setBookingDoctor(null)} className="absolute right-4 top-4 rounded-lg p-2 text-slate-500 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"><X className="h-5 w-5" /></button>
-            <h2 id="booking-title" className="pr-10 text-2xl font-bold text-slate-900">Book Online Token</h2>
+            <button type="button" aria-label={t("Close booking form")} disabled={bookingSubmitting} onClick={() => setBookingDoctor(null)} className="absolute right-4 top-4 rounded-lg p-2 text-slate-500 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"><X className="h-5 w-5" /></button>
+            <h2 id="booking-title" className="pr-10 text-2xl font-bold text-slate-900">{t("Book Online Token")}</h2>
             <p className="mt-1 pr-10 text-sm text-slate-600">Dr. {bookingDoctor.name} · {bookingDoctor.specialty}</p>
             <form className="mt-6 grid gap-5" onSubmit={submitBooking}>
               <label className="grid gap-2 text-sm font-medium text-slate-700">
-                Date *
+                {t("Date *")}
                 <input type="date" name="date" required min={todayValue} max={tomorrowValue} defaultValue={todayValue} className="h-12 w-full rounded-lg border border-slate-200 px-3" />
-                <span className="text-xs font-normal text-slate-500">Available: Today to tomorrow</span>
+                <span className="text-xs font-normal text-slate-500">{t("Available: Today to tomorrow")}</span>
               </label>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="grid gap-2 text-sm font-medium text-slate-700">
-                  Full Name *
-                  <input name="patientName" required autoComplete="name" placeholder="Enter patient's full name" className="h-12 w-full rounded-lg border border-slate-200 px-3 font-normal" />
+                  {t("Full Name *")}
+                  <input name="patientName" required autoComplete="name" placeholder={t("Enter patient's full name")} className="h-12 w-full rounded-lg border border-slate-200 px-3 font-normal" />
                 </label>
                 <label className="grid gap-2 text-sm font-medium text-slate-700">
-                  WhatsApp Phone Number *
-                  <input name="phone" type="tel" required autoComplete="tel" placeholder="Enter WhatsApp phone number" className="h-12 w-full rounded-lg border border-slate-200 px-3 font-normal" />
+                  {t("WhatsApp Phone Number *")}
+                  <input name="phone" type="tel" required autoComplete="tel" placeholder={t("Enter WhatsApp phone number")} className="h-12 w-full rounded-lg border border-slate-200 px-3 font-normal" />
                 </label>
               </div>
               <fieldset className="grid gap-2">
-                <legend className="text-sm font-medium text-slate-700">Age (optional)</legend>
+                <legend className="text-sm font-medium text-slate-700">{t("Age (optional)")}</legend>
                 <div className="grid grid-cols-[1fr_1fr] gap-3">
-                  <input name="age" type="number" min="0" placeholder="Age" className="h-12 w-full rounded-lg border border-slate-200 px-3" />
-                  <select name="ageUnit" aria-label="Age unit" defaultValue="Years" className="h-12 w-full rounded-lg border border-slate-200 bg-white px-3">
-                    <option>Days</option><option>Months</option><option>Years</option>
+                  <input name="age" type="number" min="0" placeholder={t("Age")} className="h-12 w-full rounded-lg border border-slate-200 px-3" />
+                  <select name="ageUnit" aria-label={t("Age unit")} defaultValue="Years" className="h-12 w-full rounded-lg border border-slate-200 bg-white px-3">
+                    <option>{t("Days")}</option><option>{t("Months")}</option><option>{t("Years")}</option>
                   </select>
                 </div>
               </fieldset>
               <label className="grid gap-2 text-sm font-medium text-slate-700">
-                Address (optional)
-                <input name="address" autoComplete="street-address" placeholder="Enter address" className="h-12 w-full rounded-lg border border-slate-200 px-3 font-normal" />
+                {t("Address (optional)")}
+                <input name="address" autoComplete="street-address" placeholder={t("Enter address")} className="h-12 w-full rounded-lg border border-slate-200 px-3 font-normal" />
               </label>
               <label className="flex items-start gap-3 text-sm text-slate-600">
                 <input type="checkbox" name="privacyConsent" value="true" required className="mt-1 accent-blue-600" />
-                <span>I agree to the Terms of Use and Privacy Policy.</span>
+                <span>{t("I agree to the Terms of Use and Privacy Policy.")}</span>
               </label>
               {bookingError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{bookingError}</p>}
               {bookingResult && (
                 <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-                  <p>Your token is <strong>{bookingResult.tokenLabel}</strong> (queue position {bookingResult.queuePosition}).</p>
-                  <p className="mt-1">Booking reference: <strong>{bookingResult.bookingReference}</strong></p>
+                  <p>{t("Your token is {label} (queue position {position}).", { label: bookingResult.tokenLabel, position: bookingResult.queuePosition })}</p>
+                  <p className="mt-1">{t("Booking reference: {reference}", { reference: bookingResult.bookingReference })}</p>
                   <Link href={`/track-token?reference=${encodeURIComponent(bookingResult.bookingReference)}`} className="mt-2 inline-block font-semibold underline">
-                    Track your token
+                    {t("Track your token")}
                   </Link>
                 </div>
               )}
               <button type="submit" disabled={bookingSubmitting || Boolean(bookingResult)} className="h-12 rounded-lg bg-[#2864e8] px-5 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
-                {bookingSubmitting ? "Submitting…" : bookingResult ? "Token Booked" : "Get Token"}
+                {bookingSubmitting ? t("Submitting…") : bookingResult ? t("Token Booked") : t("Get Token")}
               </button>
             </form>
           </div>
@@ -405,7 +429,7 @@ function DoctorsSearch() {
 
 export default function DoctorsPage() {
   return (
-    <Suspense fallback={<section className="px-6 py-12 text-center text-slate-600">Loading doctor search…</section>}>
+    <Suspense fallback={null}>
       <DoctorsSearch />
     </Suspense>
   );

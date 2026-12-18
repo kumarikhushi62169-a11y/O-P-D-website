@@ -4,6 +4,7 @@ import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { brand } from "@/config/brand";
+import { LanguageProvider } from "@/i18n/LanguageProvider";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -19,9 +20,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} h-full w-full antialiased`}
     >
       <body className="flex min-h-full w-full min-w-0 flex-col" suppressHydrationWarning>
-        <Header />
-        <main className="min-w-0 w-full max-w-full flex-1 pt-[70px]">{children}</main>
-        <Footer />
+        <LanguageProvider>
+          <Header />
+          <main className="min-w-0 w-full max-w-full flex-1 pt-[70px]">{children}</main>
+          <Footer />
+        </LanguageProvider>
       </body>
     </html>
   );

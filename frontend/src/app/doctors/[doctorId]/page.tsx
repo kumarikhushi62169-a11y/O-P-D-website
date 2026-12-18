@@ -5,7 +5,7 @@ export function generateStaticParams(): { doctorId: string }[] {
   return doctorRecords.map(({ id }) => ({ doctorId: id }));
 }
 
-export const dynamicParams = false;
+export const dynamicParams = true;
 
 export default function DoctorProfilePage() {
   return <DoctorProfileClient />;
