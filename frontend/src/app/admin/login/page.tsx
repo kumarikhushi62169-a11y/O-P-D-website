@@ -1,8 +1,8 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole, Wifi, WifiOff } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import { useLanguage } from "@/i18n/LanguageProvider";
 
@@ -14,6 +14,20 @@ export default function AdminLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [backendStatus, setBackendStatus] = useState<"checking" | "online" | "offline">("checking");
+
+  // Check backend status on page load
+  useEffect(() => {
+    const checkBackend = async () => {
+      try {
+        await apiRequest("/api/health");
+        setBackendStatus("online");
+      } catch {
+        setBackendStatus("offline");
+      }
+    };
+    checkBackend();
+  }, []);
 
   async function submitLogin(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -21,6 +35,19 @@ export default function AdminLoginPage() {
     setError("");
 
     try {
+      // First test if backend is reachable with a health check
+      try {
+        await apiRequest("/api/health");
+        console.log("Backend health check passed");
+      } catch (healthError) {
+        console.error("Backend health check failed:", healthError);
+        const backendUrl = process.env.NODE_ENV === "development" 
+          ? "http://localhost:4100" 
+          : "https://o-p-d-website-1.onrender.com";
+        setError(t(`Cannot connect to OPD backend at ${backendUrl}. Please ensure the backend service is running and accessible.`));
+        return;
+      }
+      
       const { data } = await apiRequest<{ user: { role: string } }>("/api/auth/admin/login", {
         method: "POST",
         body: JSON.stringify({
@@ -36,10 +63,18 @@ export default function AdminLoginPage() {
 
       router.replace("/admin/dashboard");
     } catch (requestError) {
+      console.error("Login error:", requestError);
       const message = requestError instanceof Error ? requestError.message : "Could not sign in.";
-      setError(message === "API endpoint not found."
-        ? t("Admin login API was not found. Deploy the latest backend and check the API URL.")
-        : t(message));
+      
+      if (message.includes("Failed to fetch") || message.includes("NetworkError")) {
+        setError(t("Cannot connect to the OPD backend. Please check if the backend service is running."));
+      } else if (message === "API endpoint not found." || message.includes("404")) {
+        setError(t("Admin login API endpoint not found. Please deploy the latest backend code."));
+      } else if (message.includes("401") || message.includes("incorrect")) {
+        setError(t("The email or password is incorrect."));
+      } else {
+        setError(t("Login failed: ") + message);
+      }
     } finally {
       setSubmitting(false);
     }
@@ -52,6 +87,17 @@ export default function AdminLoginPage() {
           <span className="grid h-12 w-12 place-items-center rounded-xl bg-blue-50 text-primary"><LockKeyhole className="h-6 w-6" /></span>
           <div><p className="text-sm font-bold uppercase tracking-[0.12em] text-primary">{t("MKite Admin")}</p><h1 className="mt-1 text-xl font-bold text-slate-900">{t("Admin Login")}</h1></div>
         </div>
+        
+        {/* Backend Status Indicator */}
+        <div className={`mb-4 flex items-center gap-2 rounded-lg p-3 text-sm ${backendStatus === "online" ? "bg-green-50 text-green-700" : backendStatus === "offline" ? "bg-red-50 text-red-700" : "bg-blue-50 text-blue-700"}`}>
+          {backendStatus === "online" ? <Wifi className="h-4 w-4" /> : backendStatus === "offline" ? <WifiOff className="h-4 w-4" /> : null}
+          <span>
+            {backendStatus === "online" ? t("OPD backend is online") : 
+             backendStatus === "offline" ? t("OPD backend is offline - Please check Render deployment") : 
+             t("Checking backend status...")}
+          </span>
+        </div>
+        
         <form onSubmit={submitLogin} autoComplete="off" className="grid gap-4">
           <label className="block text-sm font-semibold text-slate-700">
             {t("Admin email")}
@@ -67,7 +113,7 @@ export default function AdminLoginPage() {
             </span>
           </label>
           {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-          <button type="submit" disabled={submitting} className="mt-2 h-12 w-full rounded-lg bg-primary font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
+          <button type="submit" disabled={submitting || backendStatus === "offline"} className="mt-2 h-12 w-full rounded-lg bg-primary font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
             {submitting ? t("Signing in…") : t("Login")}
           </button>
         </form>
