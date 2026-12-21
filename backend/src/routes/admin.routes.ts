@@ -11,9 +11,28 @@ import { Token } from "../models/Token";
 import { User } from "../models/User";
 import { publishTokenUpdate } from "../realtime/queue";
 import { refreshQueuePositions } from "../services/queue.service";
+import { indiaDateOffset } from "../utils/indiaDate";
 
 export const adminRoutes = Router();
 adminRoutes.use(requireAuth, requireRole("admin"));
+
+const referencePattern = /^BK-[A-F0-9]{20}$/i;
+
+// Patient identity: prefer the stable patientId when linked, else a composite
+// name+mobile legacy key. Never mobile alone and never name alone.
+const patientKeyExpr = {
+  $cond: [
+    { $ne: [{ $ifNull: ["$patientId", null] }, null] },
+    { $concat: ["p:", { $toString: "$patientId" }] },
+    { $concat: ["legacy:", { $toLower: "$patientName" }, "|", "$patientMobile"] },
+  ],
+};
+
+const distinctPatientCount = () =>
+  Appointment.aggregate([
+    { $addFields: { patientKey: patientKeyExpr } },
+    { $group: { _id: "$patientKey" } },
+  ]).then((rows) => rows.length);
 
 const doctorInput = z.object({
   name: z.string().trim().min(2).max(120),
@@ -79,16 +98,30 @@ const idParam = (id: string): string => {
 
 adminRoutes.get("/stats", async (_request, response) => {
   const [doctors, clinics, appointments, patients, tokens, pendingAppointments, newInquiries, recent] = await Promise.all([
-    Doctor.countDocuments(), Clinic.countDocuments(), Appointment.countDocuments(), User.countDocuments({ role: "patient" }),
-    Token.countDocuments(), Appointment.countDocuments({ status: "booked" }), ContactInquiry.countDocuments({ status: "new" }),
-    Appointment.find().sort({ createdAt: -1 }).limit(6).select("patientName doctorId appointmentDate status createdAt bookingReference").populate("doctorId", "name").lean(),
+    Doctor.countDocuments(),
+    Clinic.countDocuments(),
+    Appointment.countDocuments(),
+    distinctPatientCount(),
+    Token.countDocuments(),
+    Appointment.countDocuments({ status: "booked" }),
+    ContactInquiry.countDocuments({ status: "new" }),
+    Appointment.find().sort({ createdAt: -1 }).limit(20).select("patientName patientMobile patientId doctorId appointmentDate status createdAt bookingReference").populate("doctorId", "name").lean(),
   ]);
   response.json({ success: true, data: { counts: { doctors, clinics, appointments, patients, tokens, pendingAppointments, newInquiries }, recent } });
 });
 
 adminRoutes.get("/doctors", async (_request, response) => {
   const doctors = await Doctor.find().sort({ name: 1 }).populate("clinicId", "clinicName city").lean();
-  response.json({ success: true, data: doctors });
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const doctorsWithServing = await Promise.all(doctors.map(async (doctor) => {
+    const serving = await Token.findOne({
+      doctorId: doctor._id,
+      appointmentDate: today,
+      status: "serving",
+    }).select("tokenNumber bookingReference queuePosition").lean();
+    return { ...doctor, servingToken: serving ? { tokenNumber: serving.tokenNumber, bookingReference: serving.bookingReference, queuePosition: serving.queuePosition } : null };
+  }));
+  response.json({ success: true, data: doctorsWithServing });
 });
 adminRoutes.post("/doctors", async (request, response) => {
   const parsed = doctorInput.safeParse(request.body);
@@ -128,6 +161,142 @@ adminRoutes.delete("/doctors/:id", async (request, response) => {
   response.json({ success: true, data: { deleted: true } });
 });
 
+const opdStatusSchema = z.object({
+  isOpen: z.boolean().optional(),
+  isPaused: z.boolean().optional(),
+}).refine((value) => value.isOpen !== undefined || value.isPaused !== undefined, {
+  message: "Provide isOpen or isPaused.",
+});
+
+adminRoutes.patch("/doctors/:id/opd-status", async (request, response) => {
+  const id = idParam(String(request.params.id));
+  const parsed = opdStatusSchema.safeParse(request.body);
+  if (!parsed.success) throw new HttpError(400, "Invalid OPD status details.");
+
+  const doctor = await Doctor.findById(id);
+  if (!doctor) throw new HttpError(404, "Doctor not found.");
+
+  if (parsed.data.isOpen !== undefined) doctor.isOpen = parsed.data.isOpen;
+  if (parsed.data.isPaused !== undefined) doctor.isPaused = parsed.data.isPaused;
+  await doctor.save();
+
+  response.json({ success: true, data: { id: String(doctor._id), isOpen: doctor.isOpen, isPaused: doctor.isPaused } });
+});
+
+adminRoutes.post("/doctors/:id/call-next", async (request, response) => {
+  const id = idParam(String(request.params.id));
+  const doctor = await Doctor.findOne({ _id: id, listingStatus: "published" });
+  if (!doctor) throw new HttpError(404, "Doctor not found.");
+  if (doctor.isOpen === false) throw new HttpError(409, "OPD is currently closed.");
+  if (doctor.isPaused === true) throw new HttpError(409, "OPD is currently paused.");
+
+  const today = indiaDateOffset(0);
+  const currentServing = await Token.findOne({
+    doctorId: doctor._id,
+    clinicId: doctor.clinicId,
+    appointmentDate: today,
+    status: "serving",
+  });
+
+  if (currentServing) {
+    currentServing.status = "completed";
+    currentServing.queuePosition = 0;
+    currentServing.estimatedWaitMinutes = 0;
+    await currentServing.save();
+    await Appointment.updateOne(
+      { _id: currentServing.appointmentId },
+      { $set: { status: "completed" }, $unset: { activeBookingKey: 1 } },
+    );
+    publishTokenUpdate(request, {
+      doctorId: currentServing.doctorId,
+      clinicId: currentServing.clinicId,
+      bookingReference: currentServing.bookingReference,
+      appointmentDate: currentServing.appointmentDate,
+      tokenNumber: currentServing.tokenNumber,
+      queuePosition: 0,
+      estimatedWaitMinutes: 0,
+      status: "completed",
+    });
+  }
+
+  const nextToken = await Token.findOne({
+    doctorId: doctor._id,
+    clinicId: doctor.clinicId,
+    appointmentDate: today,
+    status: "waiting",
+  }).sort({ tokenNumber: 1 });
+
+  if (!nextToken) {
+    await refreshQueuePositions(request, doctor._id, today);
+    return response.json({
+      success: true,
+      data: { tokenNumber: null, tokenLabel: null, status: currentServing ? "completed" : "no-waiting" },
+    });
+  }
+
+  nextToken.status = "serving";
+  nextToken.queuePosition = 1;
+  nextToken.estimatedWaitMinutes = 0;
+  await nextToken.save();
+
+  publishTokenUpdate(request, {
+    doctorId: nextToken.doctorId,
+    clinicId: nextToken.clinicId,
+    bookingReference: nextToken.bookingReference,
+    appointmentDate: nextToken.appointmentDate,
+    tokenNumber: nextToken.tokenNumber,
+    queuePosition: nextToken.queuePosition,
+    estimatedWaitMinutes: nextToken.estimatedWaitMinutes,
+    status: "serving",
+  });
+  await refreshQueuePositions(request, nextToken.doctorId, nextToken.appointmentDate);
+
+  response.json({
+    success: true,
+    data: {
+      tokenNumber: nextToken.tokenNumber,
+      tokenLabel: `A-${String(nextToken.tokenNumber).padStart(3, "0")}`,
+      bookingReference: nextToken.bookingReference,
+      status: "serving",
+    },
+  });
+});
+
+adminRoutes.patch("/tokens/:reference/no-show", async (request, response) => {
+  const reference = String(request.params.reference).toUpperCase();
+  if (!referencePattern.test(reference)) throw new HttpError(400, "Enter a valid booking reference.");
+
+  const token = await Token.findOne({ bookingReference: reference });
+  if (!token) throw new HttpError(404, "Token was not found.");
+  if (token.status !== "waiting" && token.status !== "serving") {
+    throw new HttpError(409, "This token is no longer active.");
+  }
+
+  token.status = "cancelled";
+  token.queuePosition = 0;
+  token.estimatedWaitMinutes = 0;
+  await token.save();
+
+  await Appointment.updateOne(
+    { _id: token.appointmentId },
+    { $set: { status: "cancelled" }, $unset: { activeBookingKey: 1 } },
+  );
+
+  publishTokenUpdate(request, {
+    doctorId: token.doctorId,
+    clinicId: token.clinicId,
+    bookingReference: token.bookingReference,
+    appointmentDate: token.appointmentDate,
+    tokenNumber: token.tokenNumber,
+    queuePosition: 0,
+    estimatedWaitMinutes: 0,
+    status: "cancelled",
+  });
+  await refreshQueuePositions(request, token.doctorId, token.appointmentDate);
+
+  response.json({ success: true, data: { bookingReference: token.bookingReference, status: "cancelled" } });
+});
+
 adminRoutes.get("/clinics", async (_request, response) => {
   response.json({ success: true, data: await Clinic.find().sort({ clinicName: 1 }).lean() });
 });
@@ -157,10 +326,22 @@ adminRoutes.get("/appointments", async (request, response) => {
   const search = typeof request.query.search === "string" ? request.query.search.trim() : "";
   const status = typeof request.query.status === "string" ? request.query.status : "all";
   if (status !== "all" && !["booked", "cancelled", "completed", "failed"].includes(status)) throw new HttpError(400, "Invalid appointment status filter.");
+  const page = Math.max(1, Number.parseInt(request.query.page as string, 10) || 1);
+  const limit = Math.min(200, Math.max(1, Number.parseInt(request.query.limit as string, 10) || 20));
   const filter: Record<string, unknown> = status === "all" ? {} : { status };
-  if (search) filter.$or = ["patientName", "patientMobile", "bookingReference"].map((field) => ({ [field]: { $regex: search.slice(0, 80), $options: "i" } }));
-  const appointments = await Appointment.find(filter).sort({ createdAt: -1 }).limit(250).populate("doctorId", "name specialty").populate("clinicId", "clinicName city").lean();
-  response.json({ success: true, data: appointments });
+  if (search) {
+    const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    filter.$or = ["patientName", "patientMobile", "bookingReference"].map((field) => ({ [field]: { $regex: escaped, $options: "i" } }));
+  }
+  const total = await Appointment.countDocuments(filter);
+  const appointments = await Appointment.find(filter)
+    .sort({ createdAt: -1 })
+    .skip((page - 1) * limit)
+    .limit(limit)
+    .populate("doctorId", "name specialty")
+    .populate("clinicId", "clinicName city")
+    .lean();
+  response.json({ success: true, data: { appointments, pagination: { page, limit, total, pages: Math.ceil(total / limit) } } });
 });
 adminRoutes.patch("/appointments/:id/status", async (request, response) => {
   const parsed = z.object({ status: z.enum(["booked", "cancelled", "completed", "failed"]) }).safeParse(request.body);
@@ -182,15 +363,43 @@ adminRoutes.patch("/appointments/:id/status", async (request, response) => {
 
 adminRoutes.get("/patients", async (request, response) => {
   const search = typeof request.query.search === "string" ? request.query.search.trim().slice(0, 80) : "";
+  const page = Math.max(1, Number.parseInt(request.query.page as string, 10) || 1);
+  const limit = Math.min(200, Math.max(1, Number.parseInt(request.query.limit as string, 10) || 20));
   const filter: Record<string, unknown> = {};
-  if (search) filter.$or = ["patientName", "patientMobile"].map((field) => ({ [field]: { $regex: search, $options: "i" } }));
-  const patients = await Appointment.aggregate([
+  if (search) {
+    const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    filter.$or = ["patientName", "patientMobile"].map((field) => ({ [field]: { $regex: escaped, $options: "i" } }));
+  }
+  const base: any[] = [
     { $match: filter },
-    { $sort: { createdAt: -1 } },
-    { $group: { _id: "$patientMobile", name: { $first: "$patientName" }, mobile: { $first: "$patientMobile" }, appointments: { $sum: 1 }, lastVisit: { $first: "$appointmentDate" } } },
-    { $sort: { lastVisit: -1 } }, { $limit: 250 },
+    { $addFields: { patientKey: patientKeyExpr } },
+  ];
+  const group: any = {
+    $group: {
+      _id: "$patientKey",
+      patientId: { $first: "$patientId" },
+      name: { $first: "$patientName" },
+      mobile: { $first: "$patientMobile" },
+      appointments: { $sum: 1 },
+      lastVisit: { $max: "$appointmentDate" },
+      firstCreatedAt: { $min: "$createdAt" },
+    },
+  };
+  const [patients, total] = await Promise.all([
+    Appointment.aggregate([
+      ...base,
+      group,
+      { $lookup: { from: "patients", localField: "patientId", foreignField: "_id", as: "patientDoc" } },
+      { $addFields: { patientDoc: { $ifNull: [{ $arrayElemAt: ["$patientDoc", 0] }, null] } } },
+      { $addFields: { needsReview: { $ifNull: ["$patientDoc.needsReview", false] } } },
+      { $sort: { lastVisit: -1, firstCreatedAt: -1 } },
+      { $skip: (page - 1) * limit },
+      { $limit: limit },
+      { $project: { _id: 0, id: "$_id", patientId: { $toString: "$patientId" }, name: 1, mobile: 1, appointments: 1, lastVisit: 1, needsReview: 1 } },
+    ]),
+    Appointment.aggregate([...base, { $group: { _id: "$patientKey" } }]).then((rows) => rows.length),
   ]);
-  response.json({ success: true, data: patients });
+  response.json({ success: true, data: { patients, pagination: { page, limit, total, pages: Math.ceil(total / limit) } } });
 });
 adminRoutes.get("/tokens", async (_request, response) => {
   const tokens = await Token.find().sort({ appointmentDate: -1, tokenNumber: 1 }).limit(300).populate("doctorId", "name").populate("clinicId", "clinicName").lean();

@@ -301,37 +301,68 @@ function DoctorProfileContent({ doctorId }: { doctorId: string }) {
               </ScrollReveal>
 
               <ScrollReveal className="h-full">
-              <section className="h-full rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8" aria-live="polite">
-                <div className="flex items-center justify-between gap-4">
+              <section className="h-full rounded-2xl border border-blue-100 bg-white p-5 shadow-sm sm:p-8" aria-live="polite">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                   <div>
-                    <p className="text-sm font-semibold uppercase tracking-wide text-emerald-700">{t("Live OPD")}</p>
-                    <h2 className="mt-1 text-xl font-bold text-slate-900">{t("OPD Status")}</h2>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{t("OPD Status")}</p>
+                    <h2 className="mt-1 text-lg font-bold text-slate-900 sm:text-xl">{doctor.name}</h2>
                   </div>
-                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                    opdStatus === "open" ? "bg-emerald-50 text-emerald-700" : opdStatus === "closed" ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-800"
+                  <span className={`px-3 py-1.5 rounded-full text-xs font-semibold ${
+                    opdStatus === "open" ? "bg-emerald-50 text-emerald-700" : opdStatus === "closed" ? "bg-rose-50 text-rose-700" : opdStatus === "paused" ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-500"
                   }`}>
-                    {opdStatus === "open" ? t("LIVE / OPEN") : opdStatus === "closed" ? t("Closed") : t("Schedule Unavailable")}
+                    {opdStatus === "open" ? t("LIVE / OPEN") : opdStatus === "closed" ? t("Closed") : opdStatus === "paused" ? t("Paused") : t("Schedule Unavailable")}
                   </span>
                 </div>
-                <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50 p-5 text-center">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">{t("Currently Serving")}</p>
+
+                <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 sm:p-6 mb-6">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3 sm:mb-4">{t("Currently Serving")}</p>
                   {opdStatus === "open" && doctor.queue.servingTokenNumber !== null ? (
-                    <>
-                      <p className="mt-3 text-xs font-bold uppercase tracking-wider text-blue-700">{t("Token No.")}</p>
-                      <p className="mt-1 text-4xl font-extrabold tracking-tight text-slate-900">#{String(doctor.queue.servingTokenNumber).padStart(3, "0")}</p>
-                    </>
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-1">{t("Token No.")}</p>
+                        <p className="text-3xl font-extrabold tracking-tight text-slate-900">#{String(doctor.queue.servingTokenNumber).padStart(3, "0")}</p>
+                      </div>
+                      {doctor.queue.waitingCount > 0 && (
+                        <div className="text-right">
+                          <p className="text-xs font-medium text-slate-500">{t("Next Token")}</p>
+                          <p className="text-sm font-semibold text-slate-900">#{String(doctor.queue.servingTokenNumber + 1).padStart(3, "0")}</p>
+                        </div>
+                      )}
+                    </div>
                   ) : (
-                    <p className="mt-3 text-sm font-medium text-slate-600">
-                      {opdStatus === "open" ? t("No patient currently serving") : opdStatus === "closed" ? t("OPD is currently closed.") : t("Schedule Unavailable")}
+                    <p className="text-sm font-medium text-slate-600">
+                      {opdStatus === "open" ? t("No patient currently serving") : opdStatus === "closed" ? t("OPD is currently closed.") : opdStatus === "paused" ? t("OPD is currently paused.") : t("Schedule Unavailable")}
                     </p>
                   )}
                 </div>
-                <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl bg-slate-50 p-4"><dt className="text-xs text-slate-500">{t("Waiting")}</dt><dd className="mt-1 text-2xl font-bold text-slate-900">{doctor.queue.waitingCount}</dd></div>
-                  <div className="rounded-xl bg-slate-50 p-4"><dt className="text-xs text-slate-500">{t("Queue date")}</dt><dd className="mt-2 text-sm font-semibold text-slate-900">{doctor.queue.appointmentDate}</dd></div>
-                </dl>
-                <button type="button" onClick={() => { setTrackOpen((open) => !open); setTrackingError(""); setTrackingToken(null); }} className="mt-5 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 font-semibold text-slate-800 transition hover:border-blue-300 hover:bg-blue-50">
-                  <TicketCheck className="h-4 w-4" /> {t("Track Now")}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                  <div className="rounded-xl p-4 sm:p-6 bg-slate-50 border border-slate-200">
+                    <dt className="text-xs text-slate-500 mb-1">{t("Waiting Patients")}</dt>
+                    <dd className="text-2xl font-bold text-slate-900">{doctor.queue.waitingCount}</dd>
+                  </div>
+                  <div className="rounded-xl p-4 sm:p-6 bg-slate-50 border border-slate-200">
+                    <dt className="text-xs text-slate-500 mb-1">{t("Queue Date")}</dt>
+                    <dd className="text-sm font-semibold text-slate-900">{doctor.queue.appointmentDate}</dd>
+                  </div>
+                </div>
+
+                {doctor.queue.waitingCount > 0 && doctor.queue.servingTokenNumber !== null && (
+                  <div className="mb-6">
+                    <div className="flex justify-between text-xs mb-1.5">
+                      <span className="text-slate-500">{t("Queue Progress")}</span>
+                      <span className="text-slate-500">{doctor.queue.servingTokenNumber}/{doctor.queue.servingTokenNumber + doctor.queue.waitingCount}</span>
+                    </div>
+                    <div className="w-full bg-slate-100 rounded-full h-2">
+                      <div className="bg-blue-600 h-2 rounded-full transition-all duration-300" style={{ width: Math.min(100, (doctor.queue.servingTokenNumber / (doctor.queue.servingTokenNumber + doctor.queue.waitingCount)) * 100) + "%" }}></div>
+                    </div>
+                  </div>
+                )}
+
+                <p className="text-xs text-slate-400"><strong className="font-medium">{t("Last updated")}:</strong> {new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" })}</p>
+
+                <button type="button" onClick={() => { setTrackOpen((open) => !open); setTrackingError(""); setTrackingToken(null); }} className="mt-4 w-full sm:w-auto inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-blue-100 text-blue-700 font-semibold transition hover:bg-blue-200 cursor-pointer">
+                  <TicketCheck className="h-4 w-4" /> {t("Track My Token")}
                 </button>
                 {trackOpen && (
                   <form onSubmit={submitTracking} className="mt-4 grid gap-3">
@@ -349,7 +380,7 @@ function DoctorProfileContent({ doctorId }: { doctorId: string }) {
                     )}
                   </form>
                 )}
-                <p className="mt-4 text-xs text-slate-500">{t("Queue status refreshes automatically every 15 seconds.")}</p>
+                <p className="mt-4 text-xs text-slate-400">{t("Queue status refreshes automatically every 15 seconds.")}</p>
               </section>
               </ScrollReveal>
             </section>

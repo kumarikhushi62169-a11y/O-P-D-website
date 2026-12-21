@@ -7,7 +7,7 @@ import { apiRequest } from "@/lib/api";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { useLanguage } from "@/i18n/LanguageProvider";
 
-type InquiryStatus = "new" | "resolved";
+type InquiryStatus = "new" | "in-progress" | "resolved";
 type StatusFilter = "all" | InquiryStatus;
 
 type ContactInquiry = {
@@ -25,12 +25,13 @@ type ContactInquiry = {
 type InboxData = {
   inquiries: ContactInquiry[];
   pagination: { page: number; limit: number; total: number; pages: number };
-  counts: { all: number; new: number; resolved: number };
+  counts: { all: number; new: number; inProgress: number; resolved: number };
 };
 
 const filters: { value: StatusFilter; label: string }[] = [
   { value: "all", label: "All messages" },
   { value: "new", label: "New" },
+  { value: "in-progress", label: "In Progress" },
   { value: "resolved", label: "Resolved" },
 ];
 
@@ -86,6 +87,13 @@ export default function AdminInquiriesPage() {
     };
   }, [page, refreshKey, router, status]);
 
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (document.visibilityState === "visible") setRefreshKey((current) => current + 1);
+    }, 20000);
+    return () => window.clearInterval(id);
+  }, []);
+
   async function signOut(): Promise<void> {
     setError("");
     try {
@@ -97,7 +105,8 @@ export default function AdminInquiriesPage() {
   }
 
   async function updateStatus(inquiry: ContactInquiry): Promise<void> {
-    const nextStatus: InquiryStatus = inquiry.status === "new" ? "resolved" : "new";
+    const nextStatus: InquiryStatus =
+      inquiry.status === "new" ? "in-progress" : inquiry.status === "in-progress" ? "resolved" : "new";
     setUpdatingId(inquiry.id);
     setError("");
 
@@ -143,10 +152,11 @@ export default function AdminInquiriesPage() {
 
         {error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
 
-        <section className="mt-6 grid gap-4 sm:grid-cols-3" aria-label={t("Inquiry totals")}>
+        <section className="mt-6 grid gap-4 sm:grid-cols-4" aria-label={t("Inquiry totals")}>
           {[
             { label: "Total messages", count: inbox?.counts.all ?? 0, style: "text-slate-950" },
             { label: "New", count: inbox?.counts.new ?? 0, style: "text-blue-700" },
+            { label: "In Progress", count: inbox?.counts.inProgress ?? 0, style: "text-amber-700" },
             { label: "Resolved", count: inbox?.counts.resolved ?? 0, style: "text-emerald-700" },
           ].map((item) => (
             <ScrollReveal key={item.label} className="h-full">
@@ -198,8 +208,8 @@ export default function AdminInquiriesPage() {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h2 className="text-base font-bold text-slate-900">{inquiry.subject}</h2>
-                        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${inquiry.status === "new" ? "bg-blue-50 text-blue-700" : "bg-emerald-50 text-emerald-700"}`}>
-                          {t(inquiry.status === "new" ? "New" : "Resolved")}
+                        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${inquiry.status === "new" ? "bg-blue-50 text-blue-700" : inquiry.status === "in-progress" ? "bg-amber-100 text-amber-800" : "bg-emerald-50 text-emerald-700"}`}>
+                          {t(inquiry.status === "new" ? "New" : inquiry.status === "in-progress" ? "In Progress" : "Resolved")}
                         </span>
                       </div>
                       <p className="mt-2 text-sm text-slate-600">
@@ -224,10 +234,10 @@ export default function AdminInquiriesPage() {
                         type="button"
                         onClick={() => void updateStatus(inquiry)}
                         disabled={updatingId === inquiry.id}
-                        className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition disabled:opacity-60 ${inquiry.status === "new" ? "bg-emerald-600 text-white hover:bg-emerald-700" : "border border-slate-200 text-slate-700 hover:bg-slate-50"}`}
+                        className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition disabled:opacity-60 ${inquiry.status === "new" ? "bg-amber-600 text-white hover:bg-amber-700" : inquiry.status === "in-progress" ? "bg-emerald-600 text-white hover:bg-emerald-700" : "border border-slate-200 text-slate-700 hover:bg-slate-50"}`}
                       >
                         <Check className="h-4 w-4" />
-                        {updatingId === inquiry.id ? t("Saving…") : inquiry.status === "new" ? t("Mark resolved") : t("Reopen")}
+                        {updatingId === inquiry.id ? t("Saving…") : inquiry.status === "new" ? t("Mark in progress") : inquiry.status === "in-progress" ? t("Mark resolved") : t("Reopen")}
                       </button>
                     </div>
                   </div>

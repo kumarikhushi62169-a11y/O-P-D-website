@@ -5,8 +5,10 @@ import { z } from "zod";
 import { HttpError } from "../errors/HttpError";
 import { Appointment } from "../models/Appointment";
 import { Doctor } from "../models/Doctor";
+import { Patient } from "../models/Patient";
 import { Token } from "../models/Token";
 import { TokenSequence } from "../models/TokenSequence";
+import { buildIdentityKey } from "../utils/patientIdentity";
 import { publishTokenUpdate } from "../realtime/queue";
 import { refreshQueuePositions } from "../services/queue.service";
 import { indiaDateOffset } from "../utils/indiaDate";
@@ -58,13 +60,32 @@ appointmentRoutes.post("/", async (request, response) => {
   if (!doctor.clinicId) throw new HttpError(409, "This doctor's clinic is not available for online booking.");
 
   const patientMobile = normalizeMobile(data.patientMobile);
+  const patientName = data.patientName.trim();
+  const identityKey = buildIdentityKey(patientName, patientMobile);
+
+  // Resolve (or create) the stable patient. Identity is name+mobile composite:
+  // never mobile alone and never name alone, so different people sharing a
+  // phone stay separate while repeat bookings by the same person link together.
+  let patient = await Patient.findOne({ identityKey });
+  if (!patient) {
+    try {
+      patient = await Patient.create({ name: patientName, mobile: patientMobile, identityKey });
+    } catch (error) {
+      if ((error as { code?: number }).code === 11000) patient = await Patient.findOne({ identityKey });
+      else throw error;
+    }
+  }
+  if (!patient) throw new HttpError(500, "Could not resolve patient.");
+
   const activeBookingKey = `${doctor._id}:${data.appointmentDate}:${patientMobile}`;
   const bookingReference = createBookingReference();
   const appointment = await Appointment.create({
     doctorId: doctor._id,
     clinicId: doctor.clinicId,
-    patientName: data.patientName,
+    patientId: patient._id,
+    patientName,
     patientMobile,
+    identityStatus: patient.needsReview ? "needs_review" : "linked",
     patientAge: data.patientAge,
     patientAgeUnit: data.patientAgeUnit,
     patientAddress: data.patientAddress || undefined,

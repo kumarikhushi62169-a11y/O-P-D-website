@@ -86,6 +86,8 @@ doctorRoutes.get("/:doctorId", async (request, response) => {
       fee: doctor.consultationFee ?? null,
       open: getOpdScheduleStatus(doctor) === "open",
       verified: doctor.verified,
+      isOpen: doctor.isOpen,
+      isPaused: doctor.isPaused,
       queue: {
         appointmentDate: indiaDateOffset(0),
         status: servingToken ? "serving" : waitingCount > 0 ? "waiting" : "no-patients",

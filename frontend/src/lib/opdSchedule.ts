@@ -1,15 +1,36 @@
 export type OpdSession = { startTime: string; endTime: string };
-export type OpdScheduleStatus = "open" | "closed" | "unavailable";
+export type OpdScheduleStatus = "open" | "closed" | "paused" | "unavailable";
 
 type Schedule = {
   workingDays?: number[] | null;
   opdSessions?: OpdSession[] | null;
+  timings?: string | null;
+  isOpen?: boolean | null;
+  isPaused?: boolean | null;
 };
 
 const timePattern = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
+function parseTimings(timings: string | null): OpdSession[] | null {
+  if (!timings) return null;
+  const match = /^\s*([01]\d|2[0-3]):([0-5]\d)\s*-\s*([01]\d|2[0-3]):([0-5]\d)\s*$/.exec(timings);
+  if (!match) return null;
+  return [{ startTime: `${match[1]}:${match[2]}`, endTime: `${match[3]}:${match[4]}` }];
+}
+
 export function getOpdScheduleStatus(schedule: Schedule, now: Date = new Date()): OpdScheduleStatus {
-  const { workingDays, opdSessions } = schedule;
+  const { isOpen, isPaused } = schedule;
+  if (isOpen === false) return "closed";
+  if (isOpen === true && isPaused === true) return "paused";
+
+  let { workingDays, opdSessions } = schedule;
+  if ((!workingDays?.length || !opdSessions?.length) && schedule.timings) {
+    const parsed = parseTimings(schedule.timings);
+    if (parsed) {
+      workingDays = [1, 2, 3, 4, 5, 6];
+      opdSessions = parsed;
+    }
+  }
   if (!workingDays?.length || !opdSessions?.length) return "unavailable";
   if (workingDays.some((day) => !Number.isInteger(day) || day < 0 || day > 6)) return "unavailable";
   if (opdSessions.some((session) =>

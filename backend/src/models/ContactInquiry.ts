@@ -15,7 +15,7 @@ export interface ContactInquiryRecord {
   category: InquiryCategory;
   subject: string;
   message: string;
-  status: "new" | "resolved";
+  status: "new" | "in-progress" | "resolved";
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -32,7 +32,7 @@ const contactInquirySchema = new Schema<ContactInquiryRecord>(
     },
     subject: { type: String, required: true, trim: true, minlength: 2, maxlength: 160 },
     message: { type: String, required: true, trim: true, minlength: 10, maxlength: 2000 },
-    status: { type: String, enum: ["new", "resolved"], default: "new", required: true },
+    status: { type: String, enum: ["new", "in-progress", "resolved"], default: "new", required: true },
   },
   { timestamps: true },
 );

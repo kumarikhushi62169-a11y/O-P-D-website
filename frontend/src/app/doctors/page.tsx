@@ -301,7 +301,7 @@ function DoctorsSearch() {
             const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
             const timings = scheduleStatus !== "unavailable" && doctor.workingDays?.length && doctor.opdSessions?.length
               ? `${doctor.workingDays.map((day) => t(dayNames[day])).join(", ")} · ${doctor.opdSessions.map((session) => `${session.startTime}-${session.endTime}`).join(", ")}`
-              : doctor.timings || t("Schedule Unavailable");
+              : doctor.timings || t("Not listed");
             return (
             <ScrollReveal key={doctor.id} className="h-full" delay={(index % 4) * 70}>
               <article className="relative flex h-full min-h-[236px] min-w-0 cursor-pointer flex-col rounded-2xl border border-blue-100 bg-white p-3 shadow-[0_8px_24px_rgba(15,60,120,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_14px_30px_rgba(15,60,120,0.1)] sm:p-4">
@@ -326,9 +326,7 @@ function DoctorsSearch() {
                     }`}>
                       {scheduleStatus === "open"
                         ? t("LIVE / OPEN")
-                        : scheduleStatus === "closed"
-                          ? t("Closed")
-                          : t("Schedule Unavailable")}
+                        : t("Closed")}
                     </p>
                     <p className="mt-2 flex min-w-0 items-center gap-1 text-xs leading-5 text-slate-600">
                       <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" />

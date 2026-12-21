@@ -63,14 +63,18 @@ export default function AdminLoginPage() {
     try {
       // First test if backend is reachable with a health check
       try {
-        await apiRequest("/api/health");
+        const healthResponse = await fetch("/api/health");
+        if (!healthResponse.ok) {
+          throw new Error(`Health check failed: ${healthResponse.status}`);
+        }
         console.log("Backend health check passed");
       } catch (healthError) {
         console.error("Backend health check failed:", healthError);
-        const backendUrl = process.env.NODE_ENV === "development" 
-          ? "http://localhost:4100" 
-          : "https://o-p-d-website-1.onrender.com";
-        setError(t(`Cannot connect to OPD backend at ${backendUrl}. Please ensure the backend service is running and accessible.`));
+        const isProduction = process.env.NODE_ENV === "production";
+        const backendUrl = isProduction 
+          ? "https://o-p-d-website-1.onrender.com" 
+          : "http://localhost:4100";
+        setError(t(`Cannot connect to OPD backend. Please ensure the backend service is running at ${backendUrl}.`));
         return;
       }
       

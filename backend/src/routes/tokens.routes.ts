@@ -52,7 +52,7 @@ tokenRoutes.get("/:reference", async (request, response) => {
   });
 });
 
-tokenRoutes.patch("/:reference/status", requireAuth, requireRole("doctor"), async (request, response) => {
+tokenRoutes.patch("/:reference/status", requireAuth, requireRole("doctor", "admin"), async (request, response) => {
   const parsed = statusSchema.safeParse(request.body);
   if (!parsed.success) throw new HttpError(400, parsed.error.issues[0]?.message ?? "Invalid token status.");
 
@@ -61,8 +61,11 @@ tokenRoutes.patch("/:reference/status", requireAuth, requireRole("doctor"), asyn
   const token = await Token.findOne({ bookingReference: reference });
   if (!token) throw new HttpError(404, "Token was not found.");
 
-  const doctor = await Doctor.findOne({ _id: token.doctorId, userId: request.auth?.userId });
-  if (!doctor) throw new HttpError(403, "You cannot update this doctor's queue.");
+  if (request.auth?.role === "doctor") {
+    const doctor = await Doctor.findOne({ _id: token.doctorId, userId: request.auth.userId });
+    if (!doctor) throw new HttpError(403, "You cannot update this doctor's queue.");
+  }
+
   if (!["waiting", "serving"].includes(token.status)) {
     throw new HttpError(409, "This token is no longer active.");
   }

@@ -14,6 +14,7 @@ export interface DoctorRecord {
   opdSessions?: { startTime: string; endTime: string }[];
   consultationFee?: number;
   isOpen: boolean;
+  isPaused: boolean;
   verified: boolean;
   listingStatus: "published" | "pending" | "hidden";
 }
@@ -40,8 +41,9 @@ const doctorSchema = new Schema<DoctorRecord>(
     workingDays: { type: [{ type: Number, min: 0, max: 6 }], default: undefined },
     opdSessions: { type: [opdSessionSchema], default: undefined },
     consultationFee: { type: Number, min: 0 },
-    isOpen: { type: Boolean, default: false, required: true },
-    verified: { type: Boolean, default: false, required: true },
+  isOpen: { type: Boolean, default: false, required: true },
+  isPaused: { type: Boolean, default: false, required: true },
+  verified: { type: Boolean, default: false, required: true },
     listingStatus: { type: String, enum: ["published", "pending", "hidden"], default: "pending", required: true },
   },
   { timestamps: true },

@@ -22,11 +22,11 @@ const contactSchema = z.object({
 const inquiryListSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
-  status: z.enum(["all", "new", "resolved"]).default("all"),
+  status: z.enum(["all", "new", "in-progress", "resolved"]).default("all"),
 });
 
 const inquiryStatusSchema = z.object({
-  status: z.enum(["new", "resolved"]),
+  status: z.enum(["new", "in-progress", "resolved"]),
 });
 
 contactRoutes.post("/", async (request, response) => {
@@ -49,7 +49,7 @@ contactRoutes.get("/", requireAuth, requireRole("admin"), async (request, respon
 
   const { page, limit, status } = parsed.data;
   const filter = status === "all" ? {} : { status };
-  const [inquiries, total, allCount, newCount, resolvedCount] = await Promise.all([
+  const [inquiries, total, allCount, newCount, inProgressCount, resolvedCount] = await Promise.all([
     ContactInquiry.find(filter)
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
@@ -58,6 +58,7 @@ contactRoutes.get("/", requireAuth, requireRole("admin"), async (request, respon
     ContactInquiry.countDocuments(filter),
     ContactInquiry.countDocuments(),
     ContactInquiry.countDocuments({ status: "new" }),
+    ContactInquiry.countDocuments({ status: "in-progress" }),
     ContactInquiry.countDocuments({ status: "resolved" }),
   ]);
 
@@ -84,6 +85,7 @@ contactRoutes.get("/", requireAuth, requireRole("admin"), async (request, respon
       counts: {
         all: allCount,
         new: newCount,
+        inProgress: inProgressCount,
         resolved: resolvedCount,
       },
     },
