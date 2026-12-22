@@ -31,10 +31,6 @@ export default function AdminDashboardPage() {
   const [edit, setEdit] = useState<Row | null>(null);
   const [form, setForm] = useState<Record<string, string | number | boolean>>({});
   const [busy, setBusy] = useState(false);
-  const [apptPage, setApptPage] = useState(1);
-  const [patPage, setPatPage] = useState(1);
-  const [apptPagination, setApptPagination] = useState({ page: 1, limit: 20, total: 0, pages: 1 });
-  const [patPagination, setPatPagination] = useState({ page: 1, limit: 20, total: 0, pages: 1 });
   const [viewAll, setViewAll] = useState<ViewAllKind>(null);
   const [allRows, setAllRows] = useState<Row[]>([]);
   const [modalLoading, setModalLoading] = useState(false);
@@ -56,13 +52,27 @@ export default function AdminDashboardPage() {
       if (tab === "doctors") data = (await apiRequest<Row[]>("/api/admin/doctors")).data;
       else if (tab === "clinics") data = clinicResult.data;
       else if (tab === "appointments") {
-        const res = await apiRequest<{ appointments: Row[]; pagination: { page: number; limit: number; total: number; pages: number } }>(`/api/admin/appointments?page=${apptPage}&limit=20&search=${encodeURIComponent(search)}`);
-        data = res.data.appointments;
-        setApptPagination(res.data.pagination);
+        const collected: Row[] = [];
+        let page = 1;
+        let pages = 1;
+        while (page <= pages) {
+          const res = await apiRequest<{ appointments: Row[]; pagination: { page: number; limit: number; total: number; pages: number } }>(`/api/admin/appointments?page=${page}&limit=200&search=${encodeURIComponent(search)}`);
+          collected.push(...res.data.appointments);
+          pages = res.data.pagination.pages;
+          page += 1;
+        }
+        data = collected;
       } else if (tab === "patients") {
-        const res = await apiRequest<{ patients: Row[]; pagination: { page: number; limit: number; total: number; pages: number } }>(`/api/admin/patients?page=${patPage}&limit=20&search=${encodeURIComponent(search)}`);
-        data = res.data.patients;
-        setPatPagination(res.data.pagination);
+        const collected: Row[] = [];
+        let page = 1;
+        let pages = 1;
+        while (page <= pages) {
+          const res = await apiRequest<{ patients: Row[]; pagination: { page: number; limit: number; total: number; pages: number } }>(`/api/admin/patients?page=${page}&limit=200&search=${encodeURIComponent(search)}`);
+          collected.push(...res.data.patients);
+          pages = res.data.pagination.pages;
+          page += 1;
+        }
+        data = collected;
       } else if (tab === "tokens") data = (await apiRequest<Row[]>("/api/admin/tokens")).data;
       setRows(data);
       setAuthorized(true);
@@ -70,7 +80,7 @@ export default function AdminDashboardPage() {
       const message = e instanceof Error ? e.message : t("Could not load dashboard data.");
       if (/sign in|session|permission/i.test(message)) router.replace("/admin/login"); else setError(message);
     } finally { setLoading(false); }
-  }, [router, search, tab, apptPage, patPage, t]);
+  }, [router, search, tab, t]);
 
   const refreshStats = useCallback(async () => {
     try {
@@ -299,7 +309,7 @@ export default function AdminDashboardPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
           <div><h2 className="text-lg font-bold text-slate-900">{label(tab)}</h2><p className="text-sm text-slate-500">{t("Live records from your OPD database.")}</p></div>
           <div className="flex gap-2">
-            {["appointments", "patients"].includes(tab) && <label className="flex items-center gap-2 rounded-lg border border-slate-200 px-3"><Search className="h-4 w-4 text-slate-400" /><input value={search} onChange={(event) => { setSearch(event.target.value); if (tab === "appointments") setApptPage(1); else setPatPage(1); }} placeholder={t("Search records")} className="w-36 py-2 text-sm outline-none sm:w-52" /></label>}
+            {["appointments", "patients"].includes(tab) && <label className="flex items-center gap-2 rounded-lg border border-slate-200 px-3"><Search className="h-4 w-4 text-slate-400" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Search records")} className="w-36 py-2 text-sm outline-none sm:w-52" /></label>}
             {["doctors", "clinics"].includes(tab) && <button onClick={beginCreate} className={`${interactive} bg-primary text-white hover:bg-primary/90`}><Plus className="h-4 w-4" />{t("Add new")}</button>}
             {tab === "appointments" && <button onClick={() => void loadAll("appointments")} disabled={modalLoading} className={`${interactive} text-sm border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-60`}>{modalLoading ? t("Loading…") : t("View All")}</button>}
             {tab === "patients" && <button onClick={() => void loadAll("patients")} disabled={modalLoading} className={`${interactive} text-sm border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-60`}>{modalLoading ? t("Loading…") : t("View All")}</button>}
@@ -332,18 +342,7 @@ export default function AdminDashboardPage() {
             </table>
           </div>
           <div className="border-t border-slate-200 bg-white p-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs text-slate-500">
-                {tab === "appointments" ? t("Page {page} of {pages} · {total} records", { page: apptPagination.page, pages: apptPagination.pages, total: apptPagination.total }) :
-                 tab === "patients" ? t("Page {page} of {pages} · {total} records", { page: patPagination.page, pages: patPagination.pages, total: patPagination.total }) : t("{count} records", { count: rows.length })}
-              </p>
-              <div className="flex gap-1">
-                {tab === "appointments" && <button type="button" disabled={apptPage <= 1 || loading} onClick={() => { setError(""); setApptPage((c) => c - 1); }} className={`${interactive} text-sm border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-60 disabled:cursor-not-allowed`} aria-label={t("Previous page")}><RefreshCw className="h-3 w-3 rotate-180" /></button>}
-                {tab === "appointments" && <button type="button" disabled={apptPage >= apptPagination.pages || loading} onClick={() => { setError(""); setApptPage((c) => c + 1); }} className={`${interactive} text-sm border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-60 disabled:cursor-not-allowed`} aria-label={t("Next page")}><RefreshCw className="h-3 w-3" /></button>}
-                {tab === "patients" && <button type="button" disabled={patPage <= 1 || loading} onClick={() => { setError(""); setPatPage((c) => c - 1); }} className={`${interactive} text-sm border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-60 disabled:cursor-not-allowed`} aria-label={t("Previous page")}><RefreshCw className="h-3 w-3 rotate-180" /></button>}
-                {tab === "patients" && <button type="button" disabled={patPage >= patPagination.pages || loading} onClick={() => { setError(""); setPatPage((c) => c + 1); }} className={`${interactive} text-sm border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-60 disabled:cursor-not-allowed`} aria-label={t("Next page")}><RefreshCw className="h-3 w-3" /></button>}
-              </div>
-            </div>
+            <p className="text-xs text-slate-500">{t("{count} records", { count: rows.length })}</p>
           </div>
         </div>}
       </section>}

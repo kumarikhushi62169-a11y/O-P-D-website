@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, ChevronLeft, ChevronRight, LogOut, Mail, Phone, RefreshCw } from "lucide-react";
+import { Check, LogOut, Mail, Phone, RefreshCw } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { useLanguage } from "@/i18n/LanguageProvider";
@@ -41,7 +41,6 @@ export default function AdminInquiriesPage() {
   const [adminName, setAdminName] = useState("");
   const [inbox, setInbox] = useState<InboxData | null>(null);
   const [status, setStatus] = useState<StatusFilter>("all");
-  const [page, setPage] = useState(1);
   const [refreshKey, setRefreshKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState("");
@@ -58,15 +57,25 @@ export default function AdminInquiriesPage() {
           return;
         }
 
-        const params = new URLSearchParams({
-          page: String(page),
-          limit: "15",
-          status,
-        });
-        const { data } = await apiRequest<InboxData>(`/api/contact?${params}`);
+        const collected: ContactInquiry[] = [];
+        let currentPage = 1;
+        let pages = 1;
+        let counts = { all: 0, new: 0, inProgress: 0, resolved: 0 };
+        while (currentPage <= pages) {
+          const params = new URLSearchParams({
+            page: String(currentPage),
+            limit: "100",
+            status,
+          });
+          const { data } = await apiRequest<InboxData>(`/api/contact?${params}`);
+          collected.push(...data.inquiries);
+          counts = data.counts;
+          pages = data.pagination.pages;
+          currentPage += 1;
+        }
         if (active) {
           setAdminName(session.user.name);
-          setInbox(data);
+          setInbox({ inquiries: collected, pagination: { page: 1, limit: 100, total: collected.length, pages: 1 }, counts });
         }
       } catch (requestError) {
         if (!active) return;
@@ -85,7 +94,7 @@ export default function AdminInquiriesPage() {
     return () => {
       active = false;
     };
-  }, [page, refreshKey, router, status]);
+  }, [refreshKey, router, status]);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -123,8 +132,6 @@ export default function AdminInquiriesPage() {
       setUpdatingId("");
     }
   }
-
-  const pageCount = Math.max(1, inbox?.pagination.pages ?? 1);
 
   return (
     <main className="min-h-[calc(100vh-70px)] bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
@@ -179,7 +186,6 @@ export default function AdminInquiriesPage() {
                   onClick={() => {
                     setError("");
                     setLoading(true);
-                    setPage(1);
                     setStatus(filter.value);
                   }}
                   className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${status === filter.value ? "bg-blue-50 text-primary" : "text-slate-600 hover:bg-slate-50"}`}
@@ -200,7 +206,7 @@ export default function AdminInquiriesPage() {
               <p className="mt-1 text-sm text-slate-500">{t("New contact form submissions will appear in this inbox.")}</p>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="max-h-[60vh] overflow-y-auto divide-y divide-slate-100">
               {inbox.inquiries.map((inquiry) => (
                 <ScrollReveal key={inquiry.id}>
                 <article className="break-words p-5 sm:p-6">
@@ -249,15 +255,7 @@ export default function AdminInquiriesPage() {
           )}
 
           <footer className="flex items-center justify-between border-t border-slate-200 px-5 py-4 sm:px-6">
-            <p className="text-sm text-slate-500">{t("Page {page} of {pages}", { page, pages: pageCount })}</p>
-            <div className="flex gap-2">
-              <button type="button" disabled={page <= 1 || loading} onClick={() => { setError(""); setLoading(true); setPage((current) => current - 1); }} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40" aria-label={t("Previous page")}>
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <button type="button" disabled={page >= pageCount || loading} onClick={() => { setError(""); setLoading(true); setPage((current) => current + 1); }} className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40" aria-label={t("Next page")}>
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
+            <p className="text-sm text-slate-500">{t("{count} messages", { count: inbox?.pagination.total ?? 0 })}</p>
           </footer>
         </section>
       </div>
