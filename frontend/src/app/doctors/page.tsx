@@ -24,6 +24,7 @@ type Doctor = {
   opdSessions?: { startTime: string; endTime: string }[] | null;
   fee: number | null;
   open: boolean;
+  opdStatus?: "open" | "closed" | "paused" | "unavailable";
   verified: boolean;
   initials: string;
 };
@@ -46,8 +47,8 @@ function DoctorAvatar({ doctor, loadEagerly = false }: { doctor: Doctor; loadEag
   const [imageFailed, setImageFailed] = useState(false);
 
   return (
-    <div className="relative h-[88px] w-[80px] shrink-0 sm:h-[108px] sm:w-24">
-      <div className="h-full w-full overflow-hidden rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 shadow-sm ring-1 ring-blue-100">
+    <div className="relative h-[72px] w-[72px] shrink-0 sm:h-[88px] sm:w-[88px]">
+      <div className="h-full w-full overflow-hidden rounded-full bg-gradient-to-br from-slate-100 to-slate-200 shadow-sm ring-2 ring-blue-100 ring-offset-2 ring-offset-white">
         {doctor.profileImageUrl && !imageFailed ? (
           <Image
             src={doctor.profileImageUrl}
@@ -57,11 +58,11 @@ function DoctorAvatar({ doctor, loadEagerly = false }: { doctor: Doctor; loadEag
             unoptimized
             loading={loadEagerly ? "eager" : "lazy"}
             onError={() => setImageFailed(true)}
-            className="h-full w-full object-cover object-top"
+            className="h-full w-full rounded-full object-cover object-center"
           />
         ) : (
-          <span className="grid h-full w-full place-items-center bg-gradient-to-br from-blue-100 to-blue-200 text-3xl font-semibold text-blue-600">
-            {doctor.initials[0] ?? "?"}
+            <span className="grid h-full w-full place-items-center rounded-full bg-gradient-to-br from-blue-100 to-indigo-200 text-2xl font-bold text-blue-700">
+            {doctor.initials || "?"}
           </span>
         )}
       </div>
@@ -294,17 +295,17 @@ function DoctorsSearch() {
           </fieldset>
         </aside>
 
-        <div className="min-w-0">
+        <div className="mx-auto min-w-0 xl:w-[90%]">
           <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
           {filteredDoctors.map((doctor, index) => {
-            const scheduleStatus = getOpdScheduleStatus(doctor, now);
+            const scheduleStatus = doctor.opdStatus ?? getOpdScheduleStatus(doctor, now);
             const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
             const timings = scheduleStatus !== "unavailable" && doctor.workingDays?.length && doctor.opdSessions?.length
               ? `${doctor.workingDays.map((day) => t(dayNames[day])).join(", ")} · ${doctor.opdSessions.map((session) => `${session.startTime}-${session.endTime}`).join(", ")}`
               : doctor.timings || t("Not listed");
             return (
             <ScrollReveal key={doctor.id} className="h-full" delay={(index % 4) * 70}>
-              <article className="relative flex h-full min-h-[236px] min-w-0 cursor-pointer flex-col rounded-2xl border border-blue-100 bg-white p-3 shadow-[0_8px_24px_rgba(15,60,120,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_14px_30px_rgba(15,60,120,0.1)] sm:p-4">
+              <article className="relative flex h-full min-h-[212px] min-w-0 cursor-pointer flex-col rounded-2xl border border-blue-100 bg-white p-3 shadow-[0_8px_24px_rgba(15,60,120,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_14px_30px_rgba(15,60,120,0.1)] sm:p-[14px]">
                 <Link
                   href={`/doctors/${doctor.id}`}
                   className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
@@ -313,7 +314,7 @@ function DoctorsSearch() {
                 <div className="flex min-w-0 flex-1 items-start gap-3">
                   <DoctorAvatar doctor={doctor} loadEagerly={index < 6} />
                   <div className="min-w-0 flex-1">
-                    <h3 className="flex min-w-0 items-center gap-1 truncate text-[17px] font-bold leading-tight text-navy">
+                    <h3 className="flex min-w-0 items-center gap-1 truncate text-base font-bold leading-tight text-navy">
                       <span className="truncate">{doctor.name}</span>
                       {doctor.verified && <CircleCheck aria-label={t("Verified doctor")} className="h-4 w-4 shrink-0 text-emerald-500" />}
                     </h3>
@@ -322,11 +323,21 @@ function DoctorsSearch() {
                       {doctor.fee === null ? t("Fee not listed") : t("₹{fee} Consultation", { fee: doctor.fee })}
                     </p>
                     <p className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${
-                      scheduleStatus === "open" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"
+                      scheduleStatus === "open"
+                        ? "bg-emerald-50 text-emerald-700"
+                        : scheduleStatus === "paused"
+                          ? "bg-amber-50 text-amber-800"
+                          : scheduleStatus === "closed"
+                            ? "border border-slate-300 bg-white text-slate-950"
+                            : "bg-slate-100 text-slate-500"
                     }`}>
                       {scheduleStatus === "open"
                         ? t("LIVE / OPEN")
-                        : t("Closed")}
+                        : scheduleStatus === "paused"
+                          ? t("Paused")
+                          : scheduleStatus === "unavailable"
+                            ? t("Schedule Unavailable")
+                            : t("Closed")}
                     </p>
                     <p className="mt-2 flex min-w-0 items-center gap-1 text-xs leading-5 text-slate-600">
                       <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
@@ -344,7 +355,7 @@ function DoctorsSearch() {
                   </span>
                   <button
                     type="button"
-                    className="relative z-20 inline-flex min-h-11 items-center justify-center gap-1 rounded-lg bg-primary px-2 text-sm font-semibold text-white transition hover:bg-[#0757B7] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                    className="relative z-20 inline-flex min-h-10 items-center justify-center gap-1 rounded-lg bg-primary px-2 text-sm font-semibold text-white transition hover:bg-[#0757B7] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                     onClick={() => {
                       setBookingDoctor(doctor);
                       setBookingResult(null);

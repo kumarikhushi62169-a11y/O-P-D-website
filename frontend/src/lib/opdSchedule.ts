@@ -5,7 +5,7 @@ type Schedule = {
   workingDays?: number[] | null;
   opdSessions?: OpdSession[] | null;
   timings?: string | null;
-  isOpen?: boolean | null;
+  isManuallyClosed?: boolean | null;
   isPaused?: boolean | null;
 };
 
@@ -19,9 +19,8 @@ function parseTimings(timings: string | null): OpdSession[] | null {
 }
 
 export function getOpdScheduleStatus(schedule: Schedule, now: Date = new Date()): OpdScheduleStatus {
-  const { isOpen, isPaused } = schedule;
-  if (isOpen === false) return "closed";
-  if (isOpen === true && isPaused === true) return "paused";
+  if (schedule.isManuallyClosed === true) return "closed";
+  if (schedule.isPaused === true) return "paused";
 
   let { workingDays, opdSessions } = schedule;
   if ((!workingDays?.length || !opdSessions?.length) && schedule.timings) {

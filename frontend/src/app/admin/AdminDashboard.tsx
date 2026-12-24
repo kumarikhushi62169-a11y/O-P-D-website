@@ -12,6 +12,20 @@ type ViewAllKind = null | "appointments" | "patients" | "doctors" | "clinics" | 
 
 const tabIcons = { overview: Activity, doctors: Stethoscope, clinics: Hospital, appointments: CalendarDays, patients: Users, tokens: ClipboardList };
 const idOf = (row: Row) => String(row._id ?? row.id ?? "");
+const recordScrollStyle = { maxHeight: "min(75vh, 73.5rem)" };
+
+async function loadAllTokens(): Promise<Row[]> {
+  const tokens: Row[] = [];
+  let page = 1;
+  let pages = 1;
+  while (page <= pages) {
+    const response = await apiRequest<{ tokens: Row[]; pagination: { pages: number } }>(`/api/admin/tokens?page=${page}&limit=200`);
+    tokens.push(...response.data.tokens);
+    pages = response.data.pagination.pages;
+    page += 1;
+  }
+  return tokens;
+}
 
 const interactive = "inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
@@ -73,7 +87,7 @@ export default function AdminDashboardPage() {
           page += 1;
         }
         data = collected;
-      } else if (tab === "tokens") data = (await apiRequest<Row[]>("/api/admin/tokens")).data;
+      } else if (tab === "tokens") data = await loadAllTokens();
       setRows(data);
       setAuthorized(true);
     } catch (e) {
@@ -130,7 +144,7 @@ export default function AdminDashboardPage() {
         }
       } else if (kind === "doctors") collected = (await apiRequest<Row[]>("/api/admin/doctors")).data;
       else if (kind === "clinics") collected = (await apiRequest<Row[]>("/api/admin/clinics")).data;
-      else if (kind === "tokens") collected = (await apiRequest<Row[]>("/api/admin/tokens")).data;
+      else if (kind === "tokens") collected = await loadAllTokens();
       setAllRows(collected);
       setViewAll(kind);
     } catch (e) {
@@ -173,12 +187,6 @@ export default function AdminDashboardPage() {
       setForm({}); setEdit(null); await load();
     } catch (e) { setError(e instanceof Error ? e.message : t("Could not save this record.")); }
     finally { setBusy(false); }
-  };
-  const remove = async (row: Row) => {
-    if (!window.confirm(t("Delete this record? Related records are protected."))) return;
-    setError("");
-    try { await apiRequest(`/api/admin/${tab}/${idOf(row)}`, { method: "DELETE" }); await load(); }
-    catch (e) { setError(e instanceof Error ? e.message : t("Could not delete this record.")); }
   };
   const updateAppointment = async (row: Row, status: string) => {
     try { await apiRequest(`/api/admin/appointments/${idOf(row)}/status`, { method: "PATCH", body: JSON.stringify({ status }) }); await load(); }
@@ -228,7 +236,7 @@ export default function AdminDashboardPage() {
     if (value == null || value === "") return "—";
     if (typeof value === "object") { const object = value as Row; return String(object.name ?? object.clinicName ?? object.city ?? "—"); }
     if (field.toLowerCase().includes("date") || field === "lastVisit") return formatDate(String(value));
-    if (field === "isOpen") return value ? <span className="text-xs font-semibold text-emerald-700 bg-emerald-50/50 px-2 py-0.5 rounded">{t("Open")}</span> : <span className="text-xs font-semibold text-rose-700 bg-rose-50/50 px-2 py-0.5 rounded">{t("Closed")}</span>;
+    if (field === "isOpen") return value ? <span className="text-xs font-semibold text-emerald-700 bg-emerald-50/50 px-2 py-0.5 rounded">{t("Open")}</span> : <span className="text-xs font-semibold text-slate-950 bg-white border border-slate-300 px-2 py-0.5 rounded">{t("Closed")}</span>;
     if (field === "isPaused") return value ? <span className="text-xs font-semibold text-amber-800 bg-amber-50/50 px-2 py-0.5 rounded">{t("Paused")}</span> : <span className="text-xs font-semibold text-slate-500">{t("Active")}</span>;
     if (field === "servingToken") {
       const token = value as { tokenNumber: number } | null | undefined;
@@ -246,20 +254,20 @@ export default function AdminDashboardPage() {
     </main>;
   }
 
-  return <main className="min-h-[calc(100vh-70px)] bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
+  return <main className="min-h-[calc(100vh-70px)] bg-slate-50 px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
     <div className="mx-auto max-w-7xl">
-      <header className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
-        <div><p className="text-sm font-semibold text-primary">{t("OPD Care Administration")}</p><h1 className="mt-1 text-2xl font-extrabold text-slate-900">{t("Welcome, {name}", { name })}</h1><p className="mt-1 text-sm text-slate-500">{t("Manage your clinic operations and patient flow.")}</p></div>
-        <div className="flex gap-2"><button onClick={() => void load()} className={`${interactive} border border-slate-200 bg-white text-slate-700 hover:bg-slate-50`}><RefreshCw className="h-4 w-4" />{t("Refresh")}</button><button onClick={() => void logout()} className={`${interactive} bg-slate-900 text-white hover:bg-slate-800`}><LogOut className="h-4 w-4" />{t("Sign out")}</button></div>
+      <header className="mb-8 flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-blue-100 bg-white p-6 shadow-[0_8px_28px_rgba(15,60,120,0.06)] sm:p-7">
+        <div><p className="text-sm font-semibold tracking-wide text-primary">{t("OPD Care Administration")}</p><h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{t("Welcome, {name}", { name })}</h1><p className="mt-2 text-sm leading-6 text-slate-500">{t("Manage your clinic operations and patient flow.")}</p></div>
+        <div className="flex gap-2"><button onClick={() => void load()} className={`${interactive} border border-slate-200 bg-white px-4 py-2.5 text-slate-700 hover:bg-slate-50`}><RefreshCw className="h-4 w-4" />{t("Refresh")}</button><button onClick={() => void logout()} className={`${interactive} bg-slate-900 px-4 py-2.5 text-white hover:bg-slate-800`}><LogOut className="h-4 w-4" />{t("Sign out")}</button></div>
       </header>
-      <div className="mb-6 flex gap-2 overflow-x-auto rounded-xl border border-slate-200 bg-white p-2">
-        {(["overview", "doctors", "clinics", "appointments", "patients", "tokens"] as Tab[]).map((key) => { const Icon = tabIcons[key]; return <button key={key} onClick={() => { setTab(key); setForm({}); setEdit(null); }} className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition cursor-pointer ${tab === key ? "bg-primary text-white" : "text-slate-600 hover:bg-blue-50"}`}><Icon className="h-4 w-4" />{t(key[0].toUpperCase() + key.slice(1))}</button>; })}
+      <div className="mb-8 flex gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        {(["overview", "doctors", "clinics", "appointments", "patients", "tokens"] as Tab[]).map((key) => { const Icon = tabIcons[key]; return <button key={key} onClick={() => { setTab(key); setForm({}); setEdit(null); }} className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition cursor-pointer ${tab === key ? "bg-primary text-white shadow-sm" : "text-slate-600 hover:bg-blue-50"}`}><Icon className="h-4 w-4" />{t(key[0].toUpperCase() + key.slice(1))}</button>; })}
         <a href="/admin/inquiries" className={`${interactive} text-slate-600 hover:bg-blue-50`}><Mail className="h-4 w-4" />{t("Contact Inquiries")}</a>
       </div>
       {error && <div role="alert" className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
       {viewAll && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[85vh] overflow-y-auto border border-slate-200">
+          <div className="w-full max-w-5xl max-h-[85vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl">
             <div className="flex items-center justify-between gap-2 border-b border-slate-200 p-5">
               <h2 className="text-lg font-bold text-slate-900">{t("View All")} — {t(label(viewAll))}</h2>
               <button onClick={closeViewAll} className={`${interactive} text-slate-600 hover:bg-slate-100`}><X className="h-4 w-4" />{t("Close")}</button>
@@ -268,7 +276,7 @@ export default function AdminDashboardPage() {
               <div className="min-w-[720px]">
                 <table className="w-full text-left text-sm">
                   <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-                    <tr>{columns[viewAll].map((field) => <th key={field} className="px-4 py-3">{label(field)}</th>)}</tr>
+                    <tr>{columns[viewAll].map((field) => <th key={field} className="px-4 py-4">{label(field)}</th>)}</tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {allRows.map((row) => (
@@ -281,7 +289,7 @@ export default function AdminDashboardPage() {
                             else if (field.toLowerCase().includes("date") || field === "lastVisit") cell = formatDate(String(value));
                             else cell = String(value);
                           }
-                          return <td key={field} className="px-4 py-3 text-slate-700 max-w-64 truncate">{cell}</td>;
+                          return <td key={field} className="max-w-64 truncate px-4 py-4 text-slate-700">{cell}</td>;
                         })}
                       </tr>
                     ))}
@@ -294,19 +302,19 @@ export default function AdminDashboardPage() {
         </div>
       )}
       {tab === "overview" ? <>
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{Object.entries(counts).map(([key, value]) => <article key={key} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p className="text-sm font-medium text-slate-500">{label(key)}</p><p className="mt-2 text-3xl font-extrabold text-slate-900">{formatNumber(value)}</p></article>)}</section>
-        <section className="mt-7 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex items-center justify-between gap-3 mb-4 border-b border-slate-100 pb-2">
+        <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{Object.entries(counts).map(([key, value]) => <article key={key} className="rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50/70 p-6 shadow-[0_5px_18px_rgba(15,60,120,0.05)] sm:p-7"><p className="text-sm font-medium tracking-wide text-slate-500">{label(key)}</p><p className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">{formatNumber(value)}</p></article>)}</section>
+        <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+          <div className="mb-5 flex items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <h2 className="mb-0 text-lg font-bold text-slate-900">{t("Recent Appointments")}</h2>
             <button onClick={() => { setTab("appointments"); setForm({}); setEdit(null); }} className={`${interactive} text-sm border border-slate-200 bg-white text-slate-700 hover:bg-slate-50`}>{t("View All")}</button>
           </div>
-          <div className="max-h-[340px] overflow-y-auto pr-2 space-y-2">
-            {recentAppointments.map((item) => <div key={idOf(item)} className="flex flex-wrap justify-between gap-2 border-b border-slate-100 pb-2 text-sm"><span className="font-semibold">{String(item.patientName ?? "")}</span><span className="text-slate-500">{display(item, "appointmentDate")} · {display(item, "status")}</span></div>)}
+          <div className="admin-record-scroll overflow-y-auto overscroll-contain pr-2 space-y-2" style={recordScrollStyle}>
+            {recentAppointments.map((item) => <div key={idOf(item)} className="flex flex-wrap justify-between gap-2 border-b border-slate-100 py-3 text-sm last:border-0"><span className="font-semibold text-slate-800">{String(item.patientName ?? "")}</span><span className="text-slate-500">{display(item, "appointmentDate")} · {display(item, "status")}</span></div>)}
             {!recentAppointments.length && <p className="text-sm text-slate-500">{t("No appointment activity yet.")}</p>}
           </div>
         </section>
       </> : <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 p-5 sm:px-6">
           <div><h2 className="text-lg font-bold text-slate-900">{label(tab)}</h2><p className="text-sm text-slate-500">{t("Live records from your OPD database.")}</p></div>
           <div className="flex gap-2">
             {["appointments", "patients"].includes(tab) && <label className="flex items-center gap-2 rounded-lg border border-slate-200 px-3"><Search className="h-4 w-4 text-slate-400" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Search records")} className="w-36 py-2 text-sm outline-none sm:w-52" /></label>}
@@ -318,25 +326,24 @@ export default function AdminDashboardPage() {
         </div>
         {form && Object.keys(form).length > 0 && <form onSubmit={save} className="grid gap-3 border-b border-slate-100 bg-blue-50/50 p-4 sm:grid-cols-2 lg:grid-cols-3">{Object.entries(form).map(([key, value]) => <label key={key} className="text-xs font-semibold text-slate-600">{label(key)}{typeof value === "boolean" ? <input type="checkbox" checked={value} onChange={(event) => setForm((old) => ({ ...old, [key]: event.target.checked }))} className="ml-2 cursor-pointer" /> : key === "clinicId" ? <select value={String(value)} onChange={(event) => setForm((old) => ({ ...old, [key]: event.target.value }))} className="mt-1 block w-full rounded-md border border-slate-200 bg-white p-2 text-sm cursor-pointer"><option value="">{t("No clinic")}</option>{clinics.map((clinic) => <option key={idOf(clinic)} value={idOf(clinic)}>{String(clinic.clinicName)} — {String(clinic.city)}</option>)}</select> : ["listingStatus", "registrationStatus"].includes(key) ? <select value={String(value)} onChange={(event) => setForm((old) => ({ ...old, [key]: event.target.value }))} className="mt-1 block w-full rounded-md border border-slate-200 bg-white p-2 text-sm cursor-pointer">{(key === "listingStatus" ? ["pending", "published", "hidden"] : ["approved", "pending", "rejected"]).map((option) => <option key={option}>{option}</option>)}</select> : <input type={key === "yearsExperience" ? "number" : typeof value === "number" ? "number" : "text"} min={key === "yearsExperience" ? 0 : undefined} placeholder={key === "workingDays" ? t("e.g. Mon, Tue, Wed") : key === "opdSessions" ? t("e.g. 09:00-13:00, 17:00-20:00") : key === "competencies" ? t("Separate items with commas") : undefined} value={String(value)} onChange={(event) => setForm((old) => ({ ...old, [key]: typeof value === "number" ? Number(event.target.value) : event.target.value }))} className="mt-1 block w-full rounded-md border border-slate-200 bg-white p-2 text-sm" />}</label>)}<div className="flex items-end gap-2"><button disabled={busy} className={`${interactive} bg-primary text-white disabled:opacity-60 disabled:cursor-not-allowed`}>{t("Save")}</button><button type="button" onClick={() => { setForm({}); setEdit(null); }} className={`${interactive} text-slate-600 hover:bg-slate-100`}>{t("Cancel")}</button></div></form>}
         {loading ? <div className="p-10 text-center text-sm text-slate-500">{t("Loading records…")}</div> : <div className="overflow-x-auto">
-          <div className="min-w-[720px] max-h-[calc(100vh-8rem)] overflow-y-auto border border-slate-200 rounded-xl bg-white">
+          <div className="admin-record-scroll min-w-[720px] overflow-y-auto overscroll-contain border border-slate-200 rounded-xl bg-white" style={recordScrollStyle}>
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase text-slate-500 sticky top-0 z-10">
                 <tr>
-                  {columns[tab].map((field) => <th key={field} className="px-4 py-3">{label(field)}</th>)}
-                  {["doctors", "clinics", "appointments"].includes(tab) && <th className="px-4 py-3">{t("Actions")}</th>}
+                  {columns[tab].map((field) => <th key={field} className="px-4 py-4">{label(field)}</th>)}
+                  {["doctors", "clinics", "appointments"].includes(tab) && <th className="px-4 py-4">{t("Actions")}</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {rows.map((row) => <tr key={idOf(row)} className="hover:bg-blue-50/30">
                   {columns[tab].map((field) => {
-                    const isPatientName = tab === "patients" && field === "name";
-                    const base = <td key={field} className="px-4 py-2 text-slate-700 max-w-64 truncate">{tab === "patients" && field === "name" ? <>
+                    const base = <td key={field} className="max-w-64 truncate px-4 py-3 text-slate-700">{tab === "patients" && field === "name" ? <>
                       {String(row.name ?? "")}{row.needsReview ? <span className="ml-2 text-xs font-semibold text-orange-700 bg-orange-50/50 px-2 py-0.5 rounded cursor-default">Verify</span> : null}
                     </> : display(row, field)}</td>;
                     return base;
                   })}
                   {["doctors", "clinics"].includes(tab) && <td className="space-x-2 whitespace-nowrap px-4 py-2"><button onClick={() => beginEdit(row)} className={`${interactive} text-primary hover:text-primary/80 text-xs`}>{t("Edit")}</button>{tab === "doctors" && (<><button onClick={() => toggleOpdStatus(row, "isOpen")} className={`text-xs font-semibold px-2 py-1 rounded cursor-pointer ${row.isOpen ? "text-emerald-700 bg-emerald-50/50" : "text-rose-700 bg-rose-50/50"}`}>{row.isOpen ? t("Close") : t("Open")}</button><button onClick={() => toggleOpdStatus(row, "isPaused")} className={`text-xs font-semibold px-2 py-1 rounded cursor-pointer ${row.isPaused ? "text-amber-800 bg-amber-50/50" : "text-slate-600 bg-slate-50/50"}`}>{row.isPaused ? t("Resume") : t("Pause")}</button>{row.servingToken ? <button onClick={() => completeToken(row)} className="text-xs font-semibold text-red-700 bg-red-50/50 px-2 py-1 rounded cursor-pointer">{t("Complete")}</button> : null}{row.isPaused ? null : <button onClick={() => callNextToken(row)} className="text-xs font-semibold text-blue-700 bg-blue-50/50 px-2 py-1 rounded cursor-pointer">{t("Call Next")}</button>}</>)}</td>}
-                  {tab === "appointments" && <td className="px-4 py-2"><select value={String(row.status)} onChange={(event) => void updateAppointment(row, event.target.value)} className="rounded-md border border-slate-200 bg-white p-1.5 text-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">        <option value="booked">{t("booked")}</option><option value="completed">{t("completed")}</option><option value="cancelled">{t("cancelled")}</option><option value="failed">{t("failed")}</option></select></td>}
+                  {tab === "appointments" && <td className="px-4 py-3"><select value={String(row.status)} onChange={(event) => void updateAppointment(row, event.target.value)} className="rounded-md border border-slate-200 bg-white p-2 text-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">        <option value="booked">{t("booked")}</option><option value="completed">{t("completed")}</option><option value="cancelled">{t("cancelled")}</option><option value="failed">{t("failed")}</option></select></td>}
                 </tr>)}
               </tbody>
             </table>

@@ -5,12 +5,21 @@ import { HttpError } from "../errors/HttpError";
 
 export function errorHandler(error: unknown, _request: Request, response: Response, _next: NextFunction) {
   if (error instanceof HttpError) {
-    response.status(error.statusCode).json({ success: false, message: error.message });
+    response.status(error.statusCode).json({ success: false, message: error.message, ...(error.fieldErrors ? { fieldErrors: error.fieldErrors } : {}) });
     return;
   }
 
   if (error instanceof ZodError) {
-    response.status(400).json({ success: false, message: error.issues[0]?.message ?? "Invalid request." });
+    const fieldErrors: Record<string, string> = {};
+    for (const issue of error.issues) {
+      const path = issue.path.map((segment) => String(segment)).join(".") || "_root";
+      if (!fieldErrors[path]) fieldErrors[path] = issue.message;
+    }
+    response.status(400).json({
+      success: false,
+      message: error.issues[0]?.message ?? "Invalid request.",
+      fieldErrors,
+    });
     return;
   }
 

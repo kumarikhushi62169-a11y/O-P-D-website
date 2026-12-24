@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import { Response, Router } from "express";
 import rateLimit from "express-rate-limit";
 import jwt from "jsonwebtoken";
-import { z } from "zod";
+import { adminLoginSchema, doctorRegistrationSchema, loginSchema, patientRegistrationSchema, parseSchema } from "../validation/forms";
 import { env } from "../config/env";
 import { HttpError } from "../errors/HttpError";
 import { requireAuth } from "../middleware/auth";
@@ -19,65 +19,6 @@ const loginLimiter = rateLimit({
   message: { success: false, message: "Too many login attempts. Please try again after 15 minutes." },
 });
 
-const nameSchema = z.string().trim().min(2, "Enter your full name.").max(120);
-const mobileSchema = z.string().trim().regex(/^\+?[0-9\s()-]{10,18}$/, "Enter a valid mobile number.");
-const emailSchema = z.union([z.string().trim().email().max(254), z.literal("")]).optional();
-const passwordSchema = z.string().min(8, "Password must contain at least 8 characters.").max(72);
-const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date of birth.").refine((value) => {
-  const date = new Date(`${value}T00:00:00.000Z`);
-  return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value;
-}, "Enter a valid date of birth.");
-const patientDobOrAgeSchema = z.union([
-  z.string().trim(),
-  z.undefined(),
-]).transform((value, context) => {
-  if (!value) return undefined;
-
-  if (/^\d{1,3}$/.test(value)) {
-    if (Number(value) <= 130) return value;
-    context.addIssue({ code: "custom", message: "Enter an age from 0 to 130 years." });
-    return z.NEVER;
-  }
-
-  // The registration form is commonly filled with the Indian DD/MM/YYYY format.
-  const dayFirstDate = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
-  const normalizedDate = dayFirstDate
-    ? `${dayFirstDate[3]}-${dayFirstDate[2]}-${dayFirstDate[1]}`
-    : value;
-  const parsedDate = dateSchema.safeParse(normalizedDate);
-  if (parsedDate.success) return parsedDate.data;
-
-  context.addIssue({
-    code: "custom",
-    message: "Enter date as DD/MM/YYYY or YYYY-MM-DD, or enter age from 0 to 130.",
-  });
-  return z.NEVER;
-});
-const genderSchema = z.enum(["Female", "Male", "Other"]);
-
-const patientRegistrationSchema = z.object({
-  name: nameSchema,
-  mobile: mobileSchema,
-  email: emailSchema,
-  dob: patientDobOrAgeSchema,
-  gender: genderSchema,
-  password: passwordSchema,
-  privacyConsent: z.literal(true, "Please consent to the processing of your registration information."),
-});
-
-const doctorRegistrationSchema = z.object({
-  name: nameSchema,
-  mobile: mobileSchema,
-  email: z.string().trim().email("Enter a valid email address.").max(254),
-  dob: dateSchema,
-  gender: genderSchema,
-  password: passwordSchema,
-});
-
-const loginSchema = z.object({
-  identity: z.string().trim().min(1, "Enter your mobile number or email."),
-  password: z.string().min(1, "Enter your password.").max(72),
-});
 
 function normalizeMobile(value: string): string {
   return value.replace(/\D/g, "");
@@ -116,27 +57,7 @@ function publicUser(user: { _id: unknown; name: string; email?: string; mobile?:
 }
 
 authRoutes.post("/register/patient", async (request, response) => {
-  const parsed = patientRegistrationSchema.safeParse(request.body);
-  if (!parsed.success) {
-    const issue = parsed.error.issues[0];
-    const fieldLabels: Record<string, string> = {
-      name: "Full name",
-      mobile: "Mobile number",
-      email: "Email",
-      dob: "Date of birth or age",
-      gender: "Gender",
-      password: "Password",
-      privacyConsent: "Consent",
-    };
-    const field = typeof issue?.path[0] === "string" ? issue.path[0] : undefined;
-    const label = field ? fieldLabels[field] : undefined;
-    const detail = issue?.message === "Invalid input" || issue?.message === "Invalid option"
-      ? "is invalid. Please check this field."
-      : issue?.message ?? "is invalid. Please check this field.";
-    throw new HttpError(400, label ? `${label}: ${detail}` : detail);
-  }
-
-  const data = parsed.data;
+  const data = parseSchema(patientRegistrationSchema, request.body);
   const dobIsAge = Boolean(data.dob && /^\d{1,3}$/.test(data.dob));
   const user = await User.create({
     name: data.name,
@@ -154,10 +75,7 @@ authRoutes.post("/register/patient", async (request, response) => {
 });
 
 authRoutes.post("/register/doctor", async (request, response) => {
-  const parsed = doctorRegistrationSchema.safeParse(request.body);
-  if (!parsed.success) throw new HttpError(400, parsed.error.issues[0]?.message ?? "Invalid registration details.");
-
-  const data = parsed.data;
+  const data = parseSchema(doctorRegistrationSchema, request.body);
   const user = await User.create({
     name: data.name,
     mobile: normalizeMobile(data.mobile),
@@ -184,14 +102,10 @@ authRoutes.post("/register/doctor", async (request, response) => {
 });
 
 authRoutes.post("/admin/login", loginLimiter, async (request, response) => {
-  const parsed = z.object({
-    email: z.string().trim().email().max(254),
-    password: z.string().min(1).max(72),
-  }).safeParse(request.body);
-  if (!parsed.success) throw new HttpError(400, "Enter a valid email address and password.");
+  const data = parseSchema(adminLoginSchema, request.body);
 
-  const user = await User.findOne({ email: parsed.data.email.toLowerCase(), role: "admin" }).select("+passwordHash");
-  if (!user || user.status !== "active" || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
+  const user = await User.findOne({ email: data.email.toLowerCase(), role: "admin" }).select("+passwordHash");
+  if (!user || user.status !== "active" || !(await bcrypt.compare(data.password, user.passwordHash))) {
     throw new HttpError(401, "The email or password is incorrect.");
   }
 
@@ -200,16 +114,15 @@ authRoutes.post("/admin/login", loginLimiter, async (request, response) => {
 });
 
 authRoutes.post("/login", loginLimiter, async (request, response) => {
-  const parsed = loginSchema.safeParse(request.body);
-  if (!parsed.success) throw new HttpError(400, parsed.error.issues[0]?.message ?? "Invalid login details.");
+  const data = parseSchema(loginSchema, request.body);
 
-  const identity = parsed.data.identity.trim();
+  const identity = data.identity.trim();
   const userQuery = identity.includes("@")
     ? { email: identity.toLowerCase() }
     : { mobile: normalizeMobile(identity) };
   const user = await User.findOne(userQuery).select("+passwordHash");
 
-  if (!user || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
+  if (!user || !(await bcrypt.compare(data.password, user.passwordHash))) {
     throw new HttpError(401, "The mobile/email or password is incorrect.");
   }
   if (user.status !== "active") throw new HttpError(403, "This account is currently unavailable.");

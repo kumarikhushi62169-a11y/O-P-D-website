@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { Router } from "express";
 import { Types } from "mongoose";
-import { z } from "zod";
 import { HttpError } from "../errors/HttpError";
 import { Appointment } from "../models/Appointment";
+import { Clinic } from "../models/Clinic";
 import { Doctor } from "../models/Doctor";
 import { Patient } from "../models/Patient";
 import { Token } from "../models/Token";
@@ -12,22 +12,11 @@ import { buildIdentityKey } from "../utils/patientIdentity";
 import { publishTokenUpdate } from "../realtime/queue";
 import { refreshQueuePositions } from "../services/queue.service";
 import { indiaDateOffset } from "../utils/indiaDate";
+import { bookingSchema, parseSchema } from "../validation/forms";
 
 export const appointmentRoutes = Router();
 
-const bookingSchema = z.object({
-  doctorId: z.string().regex(/^[a-f\d]{24}$/i, "Select a valid doctor."),
-  appointmentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Select a valid appointment date."),
-  patientName: z.string().trim().min(2, "Enter the patient's full name.").max(120),
-  patientMobile: z.string().trim().regex(/^\+?[0-9\s()-]{10,18}$/, "Enter a valid mobile number."),
-  patientAge: z.preprocess(
-    (value) => value === "" || value === null ? undefined : value,
-    z.coerce.number().int().min(0).max(130).optional(),
-  ),
-  patientAgeUnit: z.enum(["Days", "Months", "Years"]).optional(),
-  patientAddress: z.string().trim().max(300).optional(),
-  privacyConsent: z.literal(true, "Please accept the Terms of Use and Privacy Policy."),
-});
+const referencePattern = /^BK-[A-F0-9]{20}$/i;
 
 function normalizeMobile(value: string): string {
   return value.replace(/\D/g, "");
@@ -42,10 +31,7 @@ function tokenLabel(tokenNumber: number): string {
 }
 
 appointmentRoutes.post("/", async (request, response) => {
-  const parsed = bookingSchema.safeParse(request.body);
-  if (!parsed.success) throw new HttpError(400, parsed.error.issues[0]?.message ?? "Invalid booking details.");
-
-  const data = parsed.data;
+  const data = parseSchema(bookingSchema, request.body);
   const today = indiaDateOffset(0);
   const tomorrow = indiaDateOffset(1);
   if (data.appointmentDate < today || data.appointmentDate > tomorrow) {
@@ -58,6 +44,19 @@ appointmentRoutes.post("/", async (request, response) => {
   }).lean();
   if (!doctor) throw new HttpError(404, "Doctor was not found.");
   if (!doctor.clinicId) throw new HttpError(409, "This doctor's clinic is not available for online booking.");
+  if (doctor.isManuallyClosed === true) throw new HttpError(409, "This doctor's OPD is currently closed.");
+  if (doctor.isPaused === true) throw new HttpError(409, "This doctor's OPD is currently paused.");
+
+  const clinic = await Clinic.findById(doctor.clinicId).select("registrationStatus").lean();
+  if (!clinic || clinic.registrationStatus !== "approved") {
+    throw new HttpError(409, "This clinic is not approved for online bookings.");
+  }
+
+  // Day-level availability must use the selected appointment date, not today's date.
+  if (Array.isArray(doctor.workingDays) && doctor.workingDays.length > 0) {
+    const appointmentWeekday = new Date(`${data.appointmentDate}T00:00:00.000Z`).getUTCDay();
+    if (!doctor.workingDays.includes(appointmentWeekday)) throw new HttpError(409, "This doctor is not available on this day.");
+  }
 
   const patientMobile = normalizeMobile(data.patientMobile);
   const patientName = data.patientName.trim();
@@ -126,6 +125,13 @@ appointmentRoutes.post("/", async (request, response) => {
     await Appointment.deleteOne({ _id: appointment._id });
     throw error;
   }
+  if (!token) throw new HttpError(500, "Could not create the queue token.");
+
+  // Recompute active positions and publish both doctor queue and personal
+  // token updates so connected profile and tracking pages update immediately.
+  await refreshQueuePositions(request, doctor._id, data.appointmentDate);
+  const refreshedToken = await Token.findById(token._id);
+  const responseToken = refreshedToken ?? token;
 
   response.status(201).json({
     success: true,
@@ -134,15 +140,16 @@ appointmentRoutes.post("/", async (request, response) => {
       tokenNumber,
       tokenLabel: tokenLabel(tokenNumber),
       appointmentDate: data.appointmentDate,
-      queuePosition,
-      estimatedWaitMinutes: token.estimatedWaitMinutes,
-      status: token.status,
+      queuePosition: responseToken.queuePosition,
+      estimatedWaitMinutes: responseToken.estimatedWaitMinutes,
+      status: responseToken.status,
     },
   });
 });
 
 appointmentRoutes.post("/:reference/cancel", async (request, response) => {
   const reference = String(request.params.reference).toUpperCase();
+  if (!referencePattern.test(reference)) throw new HttpError(400, "Enter a valid booking reference.");
   const appointment = await Appointment.findOne({ bookingReference: reference });
   if (!appointment) throw new HttpError(404, "Booking reference was not found.");
   if (appointment.status !== "booked") throw new HttpError(409, "This appointment can no longer be cancelled.");

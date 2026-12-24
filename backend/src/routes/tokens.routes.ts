@@ -1,5 +1,4 @@
 import { Router } from "express";
-import { z } from "zod";
 import { HttpError } from "../errors/HttpError";
 import { requireAuth, requireRole } from "../middleware/auth";
 import { Appointment } from "../models/Appointment";
@@ -8,10 +7,10 @@ import { Doctor } from "../models/Doctor";
 import { Token } from "../models/Token";
 import { publishTokenUpdate } from "../realtime/queue";
 import { refreshQueuePositions } from "../services/queue.service";
+import { parseSchema, tokenStatusSchema } from "../validation/forms";
 
 export const tokenRoutes = Router();
 
-const statusSchema = z.object({ status: z.enum(["serving", "completed"]) });
 const referencePattern = /^BK-[A-F0-9]{20}$/i;
 
 tokenRoutes.get("/:reference", async (request, response) => {
@@ -53,8 +52,7 @@ tokenRoutes.get("/:reference", async (request, response) => {
 });
 
 tokenRoutes.patch("/:reference/status", requireAuth, requireRole("doctor", "admin"), async (request, response) => {
-  const parsed = statusSchema.safeParse(request.body);
-  if (!parsed.success) throw new HttpError(400, parsed.error.issues[0]?.message ?? "Invalid token status.");
+  const data = parseSchema(tokenStatusSchema, request.body);
 
   const reference = String(request.params.reference).toUpperCase();
   if (!referencePattern.test(reference)) throw new HttpError(400, "Enter a valid booking reference.");
@@ -70,7 +68,7 @@ tokenRoutes.patch("/:reference/status", requireAuth, requireRole("doctor", "admi
     throw new HttpError(409, "This token is no longer active.");
   }
 
-  token.status = parsed.data.status;
+  token.status = data.status;
   if (token.status === "completed") {
     token.queuePosition = 0;
     token.estimatedWaitMinutes = 0;

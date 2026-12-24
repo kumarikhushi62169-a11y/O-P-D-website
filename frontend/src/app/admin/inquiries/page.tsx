@@ -35,6 +35,8 @@ const filters: { value: StatusFilter; label: string }[] = [
   { value: "resolved", label: "Resolved" },
 ];
 
+const inquiryScrollStyle = { maxHeight: "min(75vh, 164rem)" };
+
 export default function AdminInquiriesPage() {
   const { t, formatDate } = useLanguage();
   const router = useRouter();
@@ -134,10 +136,10 @@ export default function AdminInquiriesPage() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-70px)] bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
+    <main className="min-h-[calc(100vh-70px)] bg-slate-50 px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <ScrollReveal>
-        <header className="flex flex-col gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <header className="flex flex-col gap-6 rounded-2xl border border-blue-100 bg-white p-6 shadow-[0_8px_28px_rgba(15,60,120,0.06)] sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.12em] text-primary">MKite Admin</p>
             <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{t("Contact inbox")}</h1>
@@ -159,7 +161,7 @@ export default function AdminInquiriesPage() {
 
         {error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</p>}
 
-        <section className="mt-6 grid gap-4 sm:grid-cols-4" aria-label={t("Inquiry totals")}>
+        <section className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4" aria-label={t("Inquiry totals")}>
           {[
             { label: "Total messages", count: inbox?.counts.all ?? 0, style: "text-slate-950" },
             { label: "New", count: inbox?.counts.new ?? 0, style: "text-blue-700" },
@@ -167,16 +169,16 @@ export default function AdminInquiriesPage() {
             { label: "Resolved", count: inbox?.counts.resolved ?? 0, style: "text-emerald-700" },
           ].map((item) => (
             <ScrollReveal key={item.label} className="h-full">
-            <div className="h-full rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">{t(item.label)}</p>
-              <p className={`mt-2 text-3xl font-bold ${item.style}`}>{item.count}</p>
+            <div className="h-full rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50/70 p-6 shadow-[0_5px_18px_rgba(15,60,120,0.05)]">
+              <p className="text-sm font-medium tracking-wide text-slate-500">{t(item.label)}</p>
+              <p className={`mt-3 text-3xl font-bold tracking-tight ${item.style}`}>{item.count}</p>
             </div>
             </ScrollReveal>
           ))}
         </section>
 
-        <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-col gap-4 border-b border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <section className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex flex-col gap-5 border-b border-slate-200 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
             <div className="flex flex-wrap gap-2" role="group" aria-label={t("Filter inquiries")}>
               {filters.map((filter) => (
                 <button
@@ -206,10 +208,10 @@ export default function AdminInquiriesPage() {
               <p className="mt-1 text-sm text-slate-500">{t("New contact form submissions will appear in this inbox.")}</p>
             </div>
           ) : (
-            <div className="max-h-[60vh] overflow-y-auto divide-y divide-slate-100">
+            <div className="admin-record-scroll overflow-y-auto overscroll-contain divide-y divide-slate-100" style={inquiryScrollStyle}>
               {inbox.inquiries.map((inquiry) => (
                 <ScrollReveal key={inquiry.id}>
-                <article className="break-words p-5 sm:p-6">
+                <article className="break-words p-6 sm:p-7">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">

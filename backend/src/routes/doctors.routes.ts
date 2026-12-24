@@ -1,12 +1,12 @@
 import { Router } from "express";
 import { Types } from "mongoose";
-import { z } from "zod";
 import { HttpError } from "../errors/HttpError";
 import { Clinic } from "../models/Clinic";
 import { Doctor } from "../models/Doctor";
 import { Token } from "../models/Token";
 import { indiaDateOffset } from "../utils/indiaDate";
 import { getOpdScheduleStatus } from "../utils/opdSchedule";
+import { doctorFiltersSchema, parseSchema } from "../validation/forms";
 
 export const doctorRoutes = Router();
 
@@ -17,19 +17,6 @@ type DoctorSearchFilter = {
   clinicId?: { $in: Types.ObjectId[] };
   $or?: Array<{ name?: RegExp; specialty?: RegExp; clinicId?: { $in: Types.ObjectId[] } }>;
 };
-
-const filtersSchema = z.object({
-  q: z.string().trim().max(120).optional(),
-  city: z.string().trim().max(100).optional(),
-  specialty: z.string().trim().max(100).optional(),
-  availability: z.enum(["available"]).optional(),
-  minFee: z.coerce.number().min(0).optional(),
-  maxFee: z.coerce.number().min(0).optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(100),
-}).refine((value) => value.minFee === undefined || value.maxFee === undefined || value.minFee <= value.maxFee, {
-  message: "Minimum consultation fee cannot exceed the maximum fee.",
-});
 
 function escapedRegex(value: string): RegExp {
   return new RegExp(value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
@@ -49,21 +36,23 @@ doctorRoutes.get("/:doctorId", async (request, response) => {
 
   const doctor = await Doctor.findOne({ _id: doctorId, listingStatus: "published" }).lean();
   if (!doctor) throw new HttpError(404, "Doctor was not found.");
+  const opdStatus = getOpdScheduleStatus(doctor);
 
-  const [clinic, servingToken, waitingCount] = await Promise.all([
+  const queueDate = indiaDateOffset(0);
+  const [clinic, servingToken, waitingTokens] = await Promise.all([
     Clinic.findById(doctor.clinicId).select("clinicName address city state pincode").lean(),
     Token.findOne({
       doctorId: doctor._id,
       clinicId: doctor.clinicId,
-      appointmentDate: indiaDateOffset(0),
+      appointmentDate: queueDate,
       status: "serving",
-    }).sort({ tokenNumber: 1 }).lean(),
-    Token.countDocuments({
+    }).sort({ tokenNumber: 1 }).select("tokenNumber").lean(),
+    Token.find({
       doctorId: doctor._id,
       clinicId: doctor.clinicId,
-      appointmentDate: indiaDateOffset(0),
+      appointmentDate: queueDate,
       status: "waiting",
-    }),
+    }).sort({ tokenNumber: 1 }).select("tokenNumber").lean(),
   ]);
 
   response.json({
@@ -84,26 +73,27 @@ doctorRoutes.get("/:doctorId", async (request, response) => {
       workingDays: doctor.workingDays ?? null,
       opdSessions: doctor.opdSessions ?? null,
       fee: doctor.consultationFee ?? null,
-      open: getOpdScheduleStatus(doctor) === "open",
+      open: opdStatus === "open",
+      opdStatus,
       verified: doctor.verified,
       isOpen: doctor.isOpen,
       isPaused: doctor.isPaused,
       queue: {
-        appointmentDate: indiaDateOffset(0),
-        status: servingToken ? "serving" : waitingCount > 0 ? "waiting" : "no-patients",
+        appointmentDate: queueDate,
+        status: servingToken ? "serving" : waitingTokens.length > 0 ? "waiting" : "no-patients",
         servingToken: servingToken ? `A-${String(servingToken.tokenNumber).padStart(3, "0")}` : null,
         servingTokenNumber: servingToken?.tokenNumber ?? null,
-        waitingCount,
+        waitingCount: waitingTokens.length,
+        waitingTokenNumbers: waitingTokens.map((token) => token.tokenNumber),
       },
     },
   });
 });
 
 doctorRoutes.get("/", async (request, response) => {
-  const parsed = filtersSchema.safeParse(request.query);
-  if (!parsed.success) throw new HttpError(400, parsed.error.issues[0]?.message ?? "Invalid doctor search filters.");
+  const data = parseSchema(doctorFiltersSchema, request.query);
 
-  const { q, city, specialty, availability, minFee, maxFee, page, limit } = parsed.data;
+  const { q, city, specialty, availability, minFee, maxFee, page, limit } = data;
   const filter: DoctorSearchFilter = { listingStatus: "published" };
 
   if (specialty) filter.specialty = specialty;
@@ -161,6 +151,7 @@ doctorRoutes.get("/", async (request, response) => {
     success: true,
     data: doctors.map((doctor) => {
       const clinic = doctor.clinicId ? clinicById.get(String(doctor.clinicId)) : undefined;
+      const opdStatus = getOpdScheduleStatus(doctor);
       return {
         id: String(doctor._id),
         name: doctor.name,
@@ -176,7 +167,8 @@ doctorRoutes.get("/", async (request, response) => {
         workingDays: doctor.workingDays ?? null,
         opdSessions: doctor.opdSessions ?? null,
         fee: doctor.consultationFee ?? null,
-        open: getOpdScheduleStatus(doctor) === "open",
+        open: opdStatus === "open",
+        opdStatus,
         verified: doctor.verified,
       };
     }),
