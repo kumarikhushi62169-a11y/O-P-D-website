@@ -1,4 +1,5 @@
 import { Router } from "express";
+import rateLimit from "express-rate-limit";
 import { HttpError } from "../errors/HttpError";
 import { requireAuth, requireRole } from "../middleware/auth";
 import { ContactInquiry } from "../models/ContactInquiry";
@@ -7,7 +8,15 @@ import { contactSubmitSchema, inquiryListSchema, inquiryStatusSchema, parseSchem
 
 export const contactRoutes = Router();
 
-contactRoutes.post("/", async (request, response) => {
+const contactSubmissionLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: "Too many contact submissions. Please try again later." },
+});
+
+contactRoutes.post("/", contactSubmissionLimiter, async (request, response) => {
   const data = parseSchema(contactSubmitSchema, request.body);
   if (data.website) throw new HttpError(400, "Submission rejected.");
 

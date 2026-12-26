@@ -6,8 +6,9 @@ import { Suspense, useCallback, useEffect, useState, type FormEvent } from "reac
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, CalendarDays, CircleCheck, Clock3, MapPin, Sparkles, Stethoscope, TicketCheck, UsersRound, X } from "lucide-react";
 import { io } from "socket.io-client";
-import { API_BASE_URL, apiRequest } from "@/lib/api";
+import { API_BASE_URL, apiRequest, ApiRequestError } from "@/lib/api";
 import doctorRecords from "@/data/doctors.json";
+import { InternationalPhoneField } from "@/components/InternationalPhoneField";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { useLanguage } from "@/i18n/LanguageProvider";
 import { getOpdScheduleStatus } from "@/lib/opdSchedule";
@@ -84,6 +85,7 @@ function DoctorProfileContent({ doctorId }: { doctorId: string }) {
   const [failedProfileImageUrl, setFailedProfileImageUrl] = useState<string | null>(null);
   const [bookingOpen, setBookingOpen] = useState(searchParams.get("open") === "book");
   const [bookingError, setBookingError] = useState("");
+  const [bookingPhoneError, setBookingPhoneError] = useState("");
   const [bookingResult, setBookingResult] = useState<BookingResult | null>(null);
   const [bookingSubmitting, setBookingSubmitting] = useState(false);
   const [trackOpen, setTrackOpen] = useState(false);
@@ -146,6 +148,7 @@ function DoctorProfileContent({ doctorId }: { doctorId: string }) {
     if (!doctor) return;
 
     setBookingError("");
+    setBookingPhoneError("");
     setBookingResult(null);
     const formData = new FormData(event.currentTarget);
     const ageValue = String(formData.get("age") ?? "").trim();
@@ -158,7 +161,9 @@ function DoctorProfileContent({ doctorId }: { doctorId: string }) {
           doctorId: doctor.id,
           appointmentDate: formData.get("date"),
           patientName: formData.get("patientName"),
-          patientMobile: formData.get("phone"),
+          patientMobile: formData.get("patientMobile"),
+          patientCountry: formData.get("patientCountry"),
+          patientCountryCode: formData.get("patientCountryCode"),
           patientAge: ageValue || undefined,
           patientAgeUnit: formData.get("ageUnit"),
           patientAddress: formData.get("address"),
@@ -168,7 +173,15 @@ function DoctorProfileContent({ doctorId }: { doctorId: string }) {
       setBookingResult(data);
       void refreshDoctor();
     } catch (error) {
-      setBookingError(error instanceof Error ? t(error.message) : t("Could not create the booking."));
+      const phoneFieldError = error instanceof ApiRequestError
+        ? error.fieldErrors.patientMobile ?? error.fieldErrors.patientCountryCode ?? error.fieldErrors.patientCountry
+        : undefined;
+      if (phoneFieldError) {
+        setBookingPhoneError(t(phoneFieldError));
+        setBookingError("");
+      } else {
+        setBookingError(error instanceof Error ? t(error.message) : t("Could not create the booking."));
+      }
     } finally {
       setBookingSubmitting(false);
     }
@@ -296,7 +309,7 @@ function DoctorProfileContent({ doctorId }: { doctorId: string }) {
                   <TicketCheck className="h-5 w-5 shrink-0 text-teal-700" />
                   <div><p className="text-xs font-bold uppercase tracking-wide text-teal-700">{t("Consultation Fee")}</p><p className="mt-1 font-bold text-slate-950">{doctor.fee === null ? t("Consultation fee not listed") : t("₹{fee} Consultation Fee", { fee: doctor.fee })}</p></div>
                 </div>
-                <button type="button" onClick={() => { setBookingOpen(true); setBookingResult(null); setBookingError(""); }} className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 to-blue-600 px-5 font-bold text-white shadow-lg shadow-blue-700/20 transition hover:-translate-y-0.5 hover:from-blue-800 hover:to-blue-700">
+                <button type="button" onClick={() => { setBookingOpen(true); setBookingResult(null); setBookingError(""); setBookingPhoneError(""); }} className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 to-blue-600 px-5 font-bold text-white shadow-lg shadow-blue-700/20 transition hover:-translate-y-0.5 hover:from-blue-800 hover:to-blue-700">
                   <TicketCheck className="h-5 w-5" />{t("Get Token")}
                 </button>
               </article>
@@ -429,10 +442,12 @@ function DoctorProfileContent({ doctorId }: { doctorId: string }) {
                         {t("Full Name *")}
                         <input name="patientName" required autoComplete="name" placeholder={t("Enter patient's full name")} className="h-12 w-full rounded-lg border border-slate-200 px-3 font-normal" />
                       </label>
-                      <label className="grid gap-2 text-sm font-medium text-slate-700">
-                        {t("WhatsApp Phone Number *")}
-                        <input name="phone" type="tel" required autoComplete="tel" placeholder={t("Enter WhatsApp phone number")} className="h-12 w-full rounded-lg border border-slate-200 px-3 font-normal" />
-                      </label>
+                      <InternationalPhoneField
+                        id="profile-booking-phone"
+                        label={t("WhatsApp Phone Number *")}
+                        serverError={bookingPhoneError ? t(bookingPhoneError) : ""}
+                        onValueChange={() => setBookingPhoneError("")}
+                      />
                     </div>
                     <fieldset className="grid gap-2">
                       <legend className="text-sm font-medium text-slate-700">{t("Age (optional)")}</legend>

@@ -5,8 +5,9 @@ import Image from "next/image";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, CircleCheck, Clock3, MapPin, Search, X } from "lucide-react";
-import { apiRequest } from "@/lib/api";
+import { apiRequest, ApiRequestError } from "@/lib/api";
 import doctorRecords from "@/data/doctors.json";
+import { InternationalPhoneField } from "@/components/InternationalPhoneField";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { matchesWordPrefix } from "@/lib/search";
 import { getOpdScheduleStatus } from "@/lib/opdSchedule";
@@ -83,6 +84,7 @@ function DoctorsSearch() {
   const [bookingDoctor, setBookingDoctor] = useState<Doctor | null>(null);
   const [bookingResult, setBookingResult] = useState<BookingResult | null>(null);
   const [bookingError, setBookingError] = useState("");
+  const [bookingPhoneError, setBookingPhoneError] = useState("");
   const [bookingSubmitting, setBookingSubmitting] = useState(false);
 
   useEffect(() => {
@@ -130,7 +132,9 @@ function DoctorsSearch() {
           doctorId: bookingDoctor.id,
           appointmentDate: formData.get("date"),
           patientName: formData.get("patientName"),
-          patientMobile: formData.get("phone"),
+          patientMobile: formData.get("patientMobile"),
+          patientCountry: formData.get("patientCountry"),
+          patientCountryCode: formData.get("patientCountryCode"),
           patientAge: ageValue || undefined,
           patientAgeUnit: formData.get("ageUnit"),
           patientAddress: formData.get("address"),
@@ -139,7 +143,15 @@ function DoctorsSearch() {
       });
       setBookingResult(data);
     } catch (error) {
-      setBookingError(error instanceof Error ? t(error.message) : t("Could not create the booking."));
+      const phoneFieldError = error instanceof ApiRequestError
+        ? error.fieldErrors.patientMobile ?? error.fieldErrors.patientCountryCode ?? error.fieldErrors.patientCountry
+        : undefined;
+      if (phoneFieldError) {
+        setBookingPhoneError(t(phoneFieldError));
+        setBookingError("");
+      } else {
+        setBookingError(error instanceof Error ? t(error.message) : t("Could not create the booking."));
+      }
     } finally {
       setBookingSubmitting(false);
     }
@@ -360,6 +372,7 @@ function DoctorsSearch() {
                       setBookingDoctor(doctor);
                       setBookingResult(null);
                       setBookingError("");
+                      setBookingPhoneError("");
                     }}
                   >
                     {t("Book Token")} <ArrowRight className="h-4 w-4" />
@@ -393,10 +406,12 @@ function DoctorsSearch() {
                   {t("Full Name *")}
                   <input name="patientName" required autoComplete="name" placeholder={t("Enter patient's full name")} className="h-12 w-full rounded-lg border border-slate-200 px-3 font-normal" />
                 </label>
-                <label className="grid gap-2 text-sm font-medium text-slate-700">
-                  {t("WhatsApp Phone Number *")}
-                  <input name="phone" type="tel" required autoComplete="tel" placeholder={t("Enter WhatsApp phone number")} className="h-12 w-full rounded-lg border border-slate-200 px-3 font-normal" />
-                </label>
+                <InternationalPhoneField
+                  id="directory-booking-phone"
+                  label={t("WhatsApp Phone Number *")}
+                  serverError={bookingPhoneError ? t(bookingPhoneError) : ""}
+                  onValueChange={() => setBookingPhoneError("")}
+                />
               </div>
               <fieldset className="grid gap-2">
                 <legend className="text-sm font-medium text-slate-700">{t("Age (optional)")}</legend>

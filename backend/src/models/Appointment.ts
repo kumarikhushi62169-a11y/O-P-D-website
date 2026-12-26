@@ -7,6 +7,8 @@ export interface AppointmentRecord {
   clinicId: Types.ObjectId;
   patientName: string;
   patientMobile: string;
+  patientCountry?: string;
+  patientCountryCode?: string;
   patientAge?: number;
   patientAgeUnit?: "Days" | "Months" | "Years";
   patientAddress?: string;
@@ -25,7 +27,9 @@ const appointmentSchema = new Schema<AppointmentRecord>(
     doctorId: { type: Schema.Types.ObjectId, ref: "Doctor", required: true },
     clinicId: { type: Schema.Types.ObjectId, ref: "Clinic", required: true },
     patientName: { type: String, required: true, trim: true, minlength: 2, maxlength: 120 },
-    patientMobile: { type: String, required: true, trim: true, minlength: 10, maxlength: 15 },
+    patientMobile: { type: String, required: true, trim: true, minlength: 7, maxlength: 16 },
+    patientCountry: { type: String, trim: true, uppercase: true, minlength: 2, maxlength: 2 },
+    patientCountryCode: { type: String, trim: true, match: /^\+\d{1,3}$/ },
     patientAge: { type: Number, min: 0, max: 130 },
     patientAgeUnit: { type: String, enum: ["Days", "Months", "Years"] },
     patientAddress: { type: String, trim: true, maxlength: 300 },

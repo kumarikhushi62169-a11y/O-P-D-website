@@ -18,10 +18,6 @@ export const appointmentRoutes = Router();
 
 const referencePattern = /^BK-[A-F0-9]{20}$/i;
 
-function normalizeMobile(value: string): string {
-  return value.replace(/\D/g, "");
-}
-
 function createBookingReference(): string {
   return `BK-${randomBytes(10).toString("hex").toUpperCase()}`;
 }
@@ -58,9 +54,11 @@ appointmentRoutes.post("/", async (request, response) => {
     if (!doctor.workingDays.includes(appointmentWeekday)) throw new HttpError(409, "This doctor is not available on this day.");
   }
 
-  const patientMobile = normalizeMobile(data.patientMobile);
+  const patientMobile = data.patientMobile;
+  const patientCountry = data.patientCountry;
+  const patientCountryCode = data.patientCountryCode;
   const patientName = data.patientName.trim();
-  const identityKey = buildIdentityKey(patientName, patientMobile);
+  const identityKey = buildIdentityKey(patientName, patientMobile, patientCountryCode);
 
   // Resolve (or create) the stable patient. Identity is name+mobile composite:
   // never mobile alone and never name alone, so different people sharing a
@@ -68,13 +66,25 @@ appointmentRoutes.post("/", async (request, response) => {
   let patient = await Patient.findOne({ identityKey });
   if (!patient) {
     try {
-      patient = await Patient.create({ name: patientName, mobile: patientMobile, identityKey });
+      patient = await Patient.create({
+        name: patientName,
+        mobile: patientMobile,
+        country: patientCountry,
+        countryCode: patientCountryCode,
+        identityKey,
+      });
     } catch (error) {
       if ((error as { code?: number }).code === 11000) patient = await Patient.findOne({ identityKey });
       else throw error;
     }
   }
   if (!patient) throw new HttpError(500, "Could not resolve patient.");
+  if (patient.mobile !== patientMobile || patient.country !== patientCountry || patient.countryCode !== patientCountryCode) {
+    patient.mobile = patientMobile;
+    patient.country = patientCountry;
+    patient.countryCode = patientCountryCode;
+    await patient.save();
+  }
 
   const activeBookingKey = `${doctor._id}:${data.appointmentDate}:${patientMobile}`;
   const bookingReference = createBookingReference();
@@ -84,6 +94,8 @@ appointmentRoutes.post("/", async (request, response) => {
     patientId: patient._id,
     patientName,
     patientMobile,
+    patientCountry,
+    patientCountryCode,
     identityStatus: patient.needsReview ? "needs_review" : "linked",
     patientAge: data.patientAge,
     patientAgeUnit: data.patientAgeUnit,
@@ -122,7 +134,12 @@ appointmentRoutes.post("/", async (request, response) => {
       status: "waiting",
     });
   } catch (error) {
-    await Appointment.deleteOne({ _id: appointment._id });
+    // Keep the appointment as an auditable record when token creation fails.
+    // Releasing its active key allows a later booking attempt without deleting history.
+    await Appointment.updateOne(
+      { _id: appointment._id },
+      { $set: { status: "failed" }, $unset: { activeBookingKey: 1 } },
+    );
     throw error;
   }
   if (!token) throw new HttpError(500, "Could not create the queue token.");

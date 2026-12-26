@@ -1,22 +1,14 @@
 import { Router } from "express";
-import { Types } from "mongoose";
+import { QueryFilter, Types } from "mongoose";
 import { HttpError } from "../errors/HttpError";
 import { Clinic } from "../models/Clinic";
-import { Doctor } from "../models/Doctor";
+import { Doctor, DoctorRecord } from "../models/Doctor";
 import { Token } from "../models/Token";
 import { indiaDateOffset } from "../utils/indiaDate";
 import { getOpdScheduleStatus } from "../utils/opdSchedule";
 import { doctorFiltersSchema, parseSchema } from "../validation/forms";
 
 export const doctorRoutes = Router();
-
-type DoctorSearchFilter = {
-  listingStatus: "published";
-  specialty?: string;
-  consultationFee?: { $gte?: number; $lte?: number };
-  clinicId?: { $in: Types.ObjectId[] };
-  $or?: Array<{ name?: RegExp; specialty?: RegExp; clinicId?: { $in: Types.ObjectId[] } }>;
-};
 
 function escapedRegex(value: string): RegExp {
   return new RegExp(value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
@@ -94,7 +86,7 @@ doctorRoutes.get("/", async (request, response) => {
   const data = parseSchema(doctorFiltersSchema, request.query);
 
   const { q, city, specialty, availability, minFee, maxFee, page, limit } = data;
-  const filter: DoctorSearchFilter = { listingStatus: "published" };
+  const filter: QueryFilter<DoctorRecord> = { listingStatus: "published" };
 
   if (specialty) filter.specialty = specialty;
   if (minFee !== undefined || maxFee !== undefined) {
@@ -133,8 +125,42 @@ doctorRoutes.get("/", async (request, response) => {
   let doctors;
   let total: number;
   if (availability === "available") {
-    const availableDoctors = (await Doctor.find(filter).sort({ name: 1 }).lean())
-      .filter((doctor) => getOpdScheduleStatus(doctor) === "open");
+    const now = new Date();
+    const nowParts = new Intl.DateTimeFormat("en", {
+      timeZone: "Asia/Kolkata",
+      weekday: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(now);
+    const weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+      .indexOf(nowParts.find((part) => part.type === "weekday")?.value ?? "");
+    const currentTime = `${nowParts.find((part) => part.type === "hour")?.value ?? "00"}:${nowParts.find((part) => part.type === "minute")?.value ?? "00"}`;
+    const legacyTimingsPattern = /^\s*([01]\d|2[0-3]):[0-5]\d\s*-\s*([01]\d|2[0-3]):[0-5]\d\s*$/;
+    const availabilityCandidates: QueryFilter<DoctorRecord> = {
+      $or: [
+        {
+          workingDays: weekday,
+          opdSessions: { $elemMatch: { startTime: { $lte: currentTime }, endTime: { $gt: currentTime } } },
+        },
+        {
+          $and: [
+            {
+              $or: [
+                { workingDays: { $exists: false } },
+                { workingDays: { $size: 0 } },
+                { opdSessions: { $exists: false } },
+                { opdSessions: { $size: 0 } },
+              ],
+            },
+            { timings: legacyTimingsPattern },
+          ],
+        },
+      ],
+    };
+    const candidateDoctors = await Doctor.find({ $and: [filter, availabilityCandidates] }).sort({ name: 1 }).lean();
+    const availableDoctors = candidateDoctors
+      .filter((doctor) => getOpdScheduleStatus(doctor, now) === "open");
     total = availableDoctors.length;
     doctors = availableDoctors.slice((page - 1) * limit, page * limit);
   } else {

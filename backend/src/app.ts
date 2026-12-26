@@ -15,6 +15,10 @@ import { tokenRoutes } from "./routes/tokens.routes";
 
 export const app = express();
 
+// Render places one trusted proxy in front of the Node service. Trust its
+// forwarded client address so IP-based rate limits apply per visitor.
+app.set("trust proxy", 1);
+
 app.use(helmet());
 app.use(cors({
   origin(origin, callback) {

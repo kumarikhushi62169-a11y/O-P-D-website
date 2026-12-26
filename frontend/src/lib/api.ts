@@ -7,6 +7,13 @@ export type ApiResponse<T> = {
   pagination?: { page: number; limit: number; total: number };
 };
 
+export class ApiRequestError extends Error {
+  constructor(message: string, public readonly fieldErrors: Record<string, string> = {}) {
+    super(message);
+    this.name = "ApiRequestError";
+  }
+}
+
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<ApiResponse<T>> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
@@ -35,7 +42,11 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
     const message = typeof payload === "object" && payload !== null && "message" in payload && typeof payload.message === "string"
       ? payload.message
       : `The request failed with status ${response.status}.`;
-    throw new Error(message);
+    const fieldErrors = typeof payload === "object" && payload !== null && "fieldErrors" in payload
+      && typeof payload.fieldErrors === "object" && payload.fieldErrors !== null
+      ? Object.fromEntries(Object.entries(payload.fieldErrors).filter((entry): entry is [string, string] => typeof entry[1] === "string"))
+      : {};
+    throw new ApiRequestError(message, fieldErrors);
   }
 
   if (typeof payload !== "object" || payload === null || !("success" in payload) || payload.success !== true || !("data" in payload)) {

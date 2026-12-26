@@ -13,6 +13,11 @@ export function normalizeMobile(value: string): string {
  * a phone stay separate while repeat bookings by the same person link together.
  * The stable unique identifier is the Patient document _id (patientId).
  */
-export function buildIdentityKey(name: string, mobile: string): string {
-  return `${normalizePatientName(name)}|${normalizeMobile(mobile)}`;
+export function buildIdentityKey(name: string, mobile: string, countryCode?: string): string {
+  let normalizedMobile = normalizeMobile(mobile);
+  // Match legacy Indian patient records stored as a 10-digit national number.
+  if (countryCode === "+91" && normalizedMobile.length === 12 && normalizedMobile.startsWith("91")) {
+    normalizedMobile = normalizedMobile.slice(2);
+  }
+  return `${normalizePatientName(name)}|${normalizedMobile}`;
 }

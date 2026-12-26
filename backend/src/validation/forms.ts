@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { getCountries, getCountryCallingCode, parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js/max";
 import { HttpError } from "../errors/HttpError";
 import {
   addressOptional,
@@ -110,11 +111,45 @@ export const bookingSchema = z
     doctorId: objectId24,
     appointmentDate: dateOnly,
     patientName: nameField("Patient's full name"),
-    patientMobile: mobileRequired,
+    patientMobile: z.string().trim().min(1, "Enter a phone number.").max(40, "Phone number is too long."),
+    patientCountry: z.string().trim().toUpperCase().default("IN"),
+    patientCountryCode: z.string().trim().optional(),
     patientAge: ageOptional,
     patientAgeUnit: z.enum(["Days", "Months", "Years"]).optional(),
     patientAddress: addressOptional,
     privacyConsent: z.literal(true, "Please accept the Terms of Use and Privacy Policy."),
+  })
+  .superRefine((value, context) => {
+    const supportedCountries = getCountries() as readonly string[];
+    if (!supportedCountries.includes(value.patientCountry)) {
+      context.addIssue({ code: "custom", path: ["patientCountry"], message: "Select a valid country." });
+      return;
+    }
+
+    let phone;
+    try {
+      phone = parsePhoneNumberFromString(value.patientMobile, value.patientCountry as CountryCode);
+    } catch {
+      phone = undefined;
+    }
+    if (!phone?.isValid()) {
+      context.addIssue({ code: "custom", path: ["patientMobile"], message: "Enter a valid phone number for the selected country." });
+      return;
+    }
+
+    const expectedCountryCode = `+${phone.countryCallingCode}`;
+    if (value.patientCountryCode && value.patientCountryCode !== expectedCountryCode) {
+      context.addIssue({ code: "custom", path: ["patientCountryCode"], message: "The dialing code does not match the phone number." });
+    }
+  })
+  .transform((value) => {
+    const phone = parsePhoneNumberFromString(value.patientMobile, value.patientCountry as CountryCode)!;
+    return {
+      ...value,
+      patientMobile: phone.number,
+      patientCountry: value.patientCountry,
+      patientCountryCode: `+${getCountryCallingCode(value.patientCountry as CountryCode)}`,
+    };
   })
   .refine((value) => !value.patientAge || value.patientAgeUnit, "Please select an age unit when age is provided.");
 
