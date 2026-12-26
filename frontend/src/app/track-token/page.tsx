@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { io } from "socket.io-client";
 import { API_BASE_URL, apiRequest } from "@/lib/api";
@@ -32,8 +32,9 @@ function TrackTokenLookup() {
   const [reference, setReference] = useState(initialReference);
   const [token, setToken] = useState<TokenDetails | null>(null);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(Boolean(initialReference));
+  const [loading, setLoading] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const tokenResultRef = useRef<HTMLElement | null>(null);
 
   const loadToken = useCallback(async (value: string): Promise<void> => {
     const normalizedReference = value.trim().toUpperCase();
@@ -48,6 +49,9 @@ function TrackTokenLookup() {
       const response = await apiRequest<TokenDetails>(`/api/tokens/${encodeURIComponent(normalizedReference)}`);
       setToken(response.data);
       setReference(normalizedReference);
+      window.requestAnimationFrame(() => {
+        tokenResultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
     } catch (requestError) {
       setToken(null);
       setError(requestError instanceof Error ? t(requestError.message) : t("Could not load token status."));
@@ -55,24 +59,6 @@ function TrackTokenLookup() {
       setLoading(false);
     }
   }, [t]);
-
-  useEffect(() => {
-    if (!initialReference) return;
-    let active = true;
-    apiRequest<TokenDetails>(`/api/tokens/${encodeURIComponent(initialReference.trim().toUpperCase())}`)
-      .then(({ data }) => {
-        if (active) setToken(data);
-      })
-      .catch((requestError: unknown) => {
-        if (active) setError(requestError instanceof Error ? requestError.message : "Could not load token status.");
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [initialReference]);
 
   const bookingReference = token?.bookingReference;
   useEffect(() => {
@@ -132,14 +118,20 @@ function TrackTokenLookup() {
             name="reference"
             required
             value={reference}
-            onChange={(event) => setReference(event.target.value)}
+            onChange={(event) => {
+              setReference(event.target.value);
+              setError("");
+              if (token && event.target.value.trim().toUpperCase() !== token.bookingReference) setToken(null);
+            }}
             placeholder="BK-..."
             autoComplete="off"
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? "track-token-error" : undefined}
             className="mt-2 h-12 w-full rounded-lg border border-slate-200 px-3 uppercase"
           />
         </label>
-        {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-        <button type="submit" disabled={loading} className="mt-5 h-12 w-full rounded-lg bg-primary font-semibold text-white disabled:opacity-60">
+        {error && <p id="track-token-error" role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        <button type="submit" aria-busy={loading} disabled={loading} className="mt-5 h-12 w-full rounded-lg bg-primary font-semibold text-white disabled:opacity-60">
           {loading ? t("Checking…") : t("Track Queue")}
         </button>
       </form>
@@ -147,7 +139,7 @@ function TrackTokenLookup() {
 
       {token && (
         <ScrollReveal className="mt-6">
-        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-live="polite">
+        <article id="track-token-result" ref={tokenResultRef} tabIndex={-1} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-live="polite">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-sm font-semibold text-slate-500">{t("Your OPD token")}</p>

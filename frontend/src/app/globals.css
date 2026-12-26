@@ -114,13 +114,23 @@ textarea {
 }
 
 button {
+  transform-origin: center;
   transition-property: transform;
-  transition-duration: 300ms;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-duration: 170ms;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
 }
 
 button:not(:disabled):active {
-  transform: translateY(2px) scale(0.98);
+  transform: translateY(1px) scale(0.96);
 }
 
 .admin-record-scroll {
